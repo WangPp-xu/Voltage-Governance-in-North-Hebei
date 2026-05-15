@@ -875,12 +875,12 @@
           <h1>冀北电压治理案例智能查询与策略展示系统</h1>
           <p>
             面向台区电压治理场景，支持自然语言查询、异常诊断、治理方案生成与调节效果展示，
-            覆盖双向调压、光伏调相、储能协同、串联型调压、配变分接头调档与综合治理等典型方向。
+            覆盖双向调压、光伏逆变器无功调节、储能双向有功调节、无功补偿分档、有载调压、自动调压器与多设备协同等典型方向。
           </p>
         </div>
         <div class="hero-stats">
           <div class="hero-stat">
-            <strong>6</strong>
+            <strong>12</strong>
             <span>重点治理案例可直接查询</span>
           </div>
           <div class="hero-stat">
@@ -912,10 +912,14 @@
           <div class="tag-cloud">
             <span class="tag">双向调压器</span>
             <span class="tag">光伏调相 + 配变降档</span>
-            <span class="tag">低压储能</span>
-            <span class="tag">串联型智能调压</span>
+            <span class="tag">储能双向有功</span>
+            <span class="tag">无功补偿分档</span>
             <span class="tag">配变分接头调档</span>
-            <span class="tag">综合治理</span>
+            <span class="tag">有载调压变</span>
+            <span class="tag">调压器 + 无功补偿</span>
+            <span class="tag">自动调压器</span>
+            <span class="tag">光伏逆变器无功调节</span>
+            <span class="tag">调压器 + 配变调档</span>
           </div>
         </section>
 
@@ -926,7 +930,7 @@
             ① 地区 / 台区名称；<br />
             ② 异常类型或治理措施。<br /><br />
             例如：<br />
-            “查询承德丰宁孙家沟1变台双向调压治理效果”
+            “查询承德丰宁孙家沟1变台双向调压器工作方案”
           </div>
         </section>
       </aside>
@@ -939,8 +943,8 @@
               id="queryInput"
               class="query-input"
               type="text"
-              value="查询承德丰宁孙家沟1变台双向调压治理效果"
-              placeholder="例如：查询承德丰宁孙家沟1变台双向调压治理效果"
+              value="查询承德丰宁孙家沟1变台双向调压器工作方案"
+              placeholder="例如：查询承德丰宁孙家沟1变台双向调压器工作方案"
             />
             <button class="btn btn-primary" id="searchBtn">开始智能查询</button>
             <button class="btn btn-ghost" id="resetBtn">恢复默认</button>
@@ -1071,458 +1075,1422 @@
   <script>
     const cases = [
       {
-        id: "JB-CASE-03",
-        title: "承德丰宁孙家沟1变台：双向调压器治理电压双向越限",
-        region: "承德丰宁",
-        location: "孙家沟1变台",
-        time: "2025年1月13日",
-        caseType: "双向调压器治理",
-        tags: ["双向越限", "光伏末端接入", "60kVA双向调压器"],
-        examples: [
-          "查询承德丰宁孙家沟1变台双向调压治理效果",
-          "分析孙家沟1变台白天高电压、夜间低电压的治理方案"
-        ],
-        aliases: ["孙家沟", "孙家沟1", "双向调压器", "唐国军", "承德丰宁"],
-        summary: "孙家沟1变台共有115户，其中光伏用户15户。光伏用户主要位于线路末端，白天电压越上限，夜晚或负荷突增时部分用户电压偏低。案例采用在低压线路末端加装60kVA双向调节低压调压器的方式，显著收敛用户电压波动范围。",
-        focus: [
-          { label: "异常类型", value: "白天越上限 + 夜间/负荷突增越下限" },
-          { label: "核心措施", value: "低压线路末端加装60kVA双向调节低压调压器" },
-          { label: "代表性成效", value: "唐国军用户电压 177–272V → 204–238V" }
-        ],
-        parse: {
-          intent: "查询治理效果",
-          entity: "孙家沟1变台",
-          scenario: "电压双向越限",
-          measure: "双向调压器"
-        },
-        sql: `/* 自然语言 → 结构化案例查询 */
-SELECT
-  c.case_id,
-  c.case_name,
-  c.region,
-  a.abnormal_type,
-  a.before_voltage_range,
-  m.measure_name,
-  m.device_spec,
-  e.after_voltage_range,
-  e.effect_summary
-FROM voltage_case_library c
-LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
-LEFT JOIN governance_measure m ON c.case_id = m.case_id
-LEFT JOIN governance_effect e ON c.case_id = e.case_id
-WHERE c.case_name LIKE '%孙家沟1变台%'
-  AND m.measure_name LIKE '%双向调压器%'
-ORDER BY c.governance_date DESC;`,
-        metrics: [
-          { label: "治理前用户电压", value: "177–272V", note: "代表用户：唐国军" },
-          { label: "治理后用户电压", value: "204–238V", note: "越限范围明显收敛" },
-          { label: "调节设备", value: "60kVA", note: "双向调节低压调压器" }
-        ],
-        chain: [
-          { title: "现象识别", text: "台区白天存在电压越上限，夜晚或负荷突增时又出现低电压，表现为典型双向越限。", source: "案例背景与用户电压监测" },
-          { title: "场景归因", text: "光伏用户主要分布于线路末端，叠加供电半径较长、末端压降明显，导致电压波动被放大。", source: "台区结构与光伏分布信息" },
-          { title: "约束识别", text: "为保证末端低电压用户正常用电，台区档位长期保持在较高位置，进一步加剧部分时段高电压问题。", source: "案例说明中的运行状态" },
-          { title: "治理结论", text: "采用低压末端双向调压器，对高电压和低电压进行双向补偿，使用户端电压回到更合理区间。", source: "治理措施与整改成效" }
-        ],
-        plan: [
-          { title: "设备匹配", text: "选择60kVA双向调节低压调压器，布置于台区低压线路末端。" },
-          { title: "控制逻辑", text: "当末端电压越上限时下调输出，当夜间或负荷突增导致电压偏低时进行反向补偿。" },
-          { title: "效果核验", text: "以代表用户电压范围为校核指标，治理后由177–272V收敛至204–238V。" }
-        ],
-        rows: [
-          {
-            caseId: "JB-CASE-03",
-            stage: "治理前 → 治理后",
-            target: "承德丰宁孙家沟1变台",
-            issue: "光伏末端接入导致白天高电压、夜间低电压",
-            keyData: "115户；光伏15户；代表用户177–272V",
-            measure: "加装60kVA双向调节低压调压器",
-            effect: "代表用户治理后204–238V；双向越限得到缓解",
-            source: "典型案例集"
-          }
-        ],
-        comparison: [
-          "治理前：代表用户最低约177V，最高约272V。",
-          "治理后：代表用户最低约204V，最高约238V。",
-          "案例特征：适合用于展示“设备动作 + 电压前后对比”的完整闭环。"
-        ],
+            "id": "JB-CASE-03",
+            "title": "承德丰宁孙家沟1变台：双向调压器工作方案与前后对比",
+            "region": "承德丰宁",
+            "location": "孙家沟1变台",
+            "time": "2025年1月13日",
+            "caseType": "双向调压器治理",
+            "tags": [
+                  "双向越限",
+                  "双向调压器",
+                  "给定电压自适应"
+            ],
+            "examples": [
+                  "查询承德丰宁孙家沟1变台双向调压器工作方案",
+                  "分析孙家沟1变台电压偏高和偏低时调压器如何设定"
+            ],
+            "aliases": [
+                  "孙家沟",
+                  "孙家沟1",
+                  "双向调压器",
+                  "给定电压",
+                  "唐国军",
+                  "承德丰宁"
+            ],
+            "summary": "孙家沟1变台存在白天电压越上限、夜晚或负荷突增时电压偏低的双向越限问题。演示方案突出双向调压器的工作逻辑：电压偏高时，调压器给定电压偏低；电压偏低时，调压器给定电压偏高，并结合治理前后电压范围展示效果。",
+            "focus": [
+                  {
+                        "label": "异常类型",
+                        "value": "白天越上限 + 夜间/负荷突增越下限"
+                  },
+                  {
+                        "label": "控制规则",
+                        "value": "高电压→给定电压偏低；低电压→给定电压偏高"
+                  },
+                  {
+                        "label": "前后对比",
+                        "value": "唐国军用户 177–272V → 204–238V"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询调压器工作方案",
+                  "entity": "孙家沟1变台",
+                  "scenario": "电压双向越限",
+                  "measure": "双向调压器"
+            },
+            "sql": "/* 自然语言 → 结构化案例查询 */\nSELECT\n  c.case_id,\n  c.case_name,\n  c.region,\n  a.abnormal_type,\n  a.before_voltage_range,\n  m.measure_name,\n  m.device_spec,\n  e.after_voltage_range,\n  e.effect_summary\nFROM voltage_case_library c\nLEFT JOIN abnormal_profile a ON c.case_id = a.case_id\nLEFT JOIN governance_measure m ON c.case_id = m.case_id\nLEFT JOIN governance_effect e ON c.case_id = e.case_id\nWHERE c.case_name LIKE '%孙家沟1变台%'\n  AND m.measure_name LIKE '%双向调压器%'\nORDER BY c.governance_date DESC;",
+            "metrics": [
+                  {
+                        "label": "治理前用户电压",
+                        "value": "177–272V",
+                        "note": "代表用户：唐国军"
+                  },
+                  {
+                        "label": "治理后用户电压",
+                        "value": "204–238V",
+                        "note": "电压越限范围明显收敛"
+                  },
+                  {
+                        "label": "控制方向",
+                        "value": "高压下调 / 低压上调",
+                        "note": "体现双向给定电压策略"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "现象识别",
+                        "text": "台区既存在白天光伏出力下的电压越上限，也存在夜晚或负荷突增时的电压越下限。",
+                        "source": "典型案例与工作计划"
+                  },
+                  {
+                        "title": "方案匹配",
+                        "text": "采用低压线路末端双向调压器，可分别应对高电压和低电压两类问题。",
+                        "source": "工作计划中的孙家沟台区方案"
+                  },
+                  {
+                        "title": "控制逻辑",
+                        "text": "电压偏高时，调压器给定电压偏低；电压偏低时，调压器给定电压偏高。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "结果校核",
+                        "text": "以代表用户电压变化为结果展示，治理后由177–272V改善为204–238V。",
+                        "source": "典型案例数据"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "步骤1：识别电压状态",
+                        "text": "根据当前监测电压判断是越上限还是越下限。"
+                  },
+                  {
+                        "title": "步骤2：执行双向调节",
+                        "text": "高电压场景下设定偏低给定值，低电压场景下设定偏高给定值。"
+                  },
+                  {
+                        "title": "步骤3：展示调压前后结果",
+                        "text": "结合代表用户治理前后电压范围，直观呈现双向调节成效。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-03",
+                        "stage": "双向调压策略",
+                        "target": "孙家沟1变台",
+                        "issue": "白天高电压、夜晚低电压",
+                        "keyData": "177–272V → 204–238V",
+                        "measure": "60kVA双向低压调压器",
+                        "effect": "电压区间明显收敛",
+                        "source": "案例集 + 工作计划"
+                  }
+            ],
+            "comparison": [
+                  "调压前：代表用户最低约177V、最高约272V，存在明显双向越限。",
+                  "调压后：代表用户最低约204V、最高约238V，电压区间明显改善。",
+                  "方案逻辑：高电压向下调、低电压向上调，适合双向越限场景。"
+            ]
       },
       {
-        id: "JB-CASE-04",
-        title: "承德丰宁老庙营2台区：光伏用户调相 + 配变降档解决高电压问题",
-        region: "承德丰宁",
-        location: "老庙营2台区",
-        time: "2025年7月17日",
-        caseType: "逆变器调相与配变降档",
-        tags: ["光伏高电压", "调相控制", "配变降档"],
-        examples: [
-          "分析承德丰宁老庙营2台区光伏用户调相与配变降档方案",
-          "查询老庙营2台区光伏用户不发电与电压超标治理结果"
-        ],
-        aliases: ["老庙营", "老庙营2", "光伏用户调相", "配变降档", "波罗诺"],
-        summary: "老庙营2台区共51户居民，其中光伏用户6户。案例识别出出口电压偏高与逆变器竞争上网问题，导致部分光伏用户无法正常并网或发电量下降。最终采用“光伏用户调相 + 配变降档”组合策略，在保障光伏用户正常发电的同时改善电压合格率。",
-        focus: [
-          { label: "核心问题", value: "出口电压偏高 + 逆变器竞争上网" },
-          { label: "核心措施", value: "光伏用户调相 + 配变降档" },
-          { label: "结果表现", value: "老庙营2台区7月17日IEC电压合格率100%" }
-        ],
-        parse: {
-          intent: "查询组合调节方案",
-          entity: "老庙营2台区",
-          scenario: "光伏高电压与并网受限",
-          measure: "调相 + 配变降档"
-        },
-        sql: `/* 自然语言 → 组合治理方案查询 */
-SELECT
-  c.case_id,
-  c.case_name,
-  p.pv_user_count,
-  a.abnormal_reason,
-  m.measure_name,
-  e.iec_rate_before,
-  e.iec_rate_after
-FROM voltage_case_library c
-LEFT JOIN pv_profile p ON c.case_id = p.case_id
-LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
-LEFT JOIN governance_measure m ON c.case_id = m.case_id
-LEFT JOIN governance_effect e ON c.case_id = e.case_id
-WHERE c.case_name LIKE '%老庙营2台区%'
-  AND m.measure_name IN ('光伏用户调相', '配变降档');`,
-        metrics: [
-          { label: "台区用户结构", value: "51户 / 6户光伏", note: "专项排查对象" },
-          { label: "治理方法", value: "调相 + 降档", note: "组合措施协同" },
-          { label: "IEC合格率", value: "100%", note: "2025年7月17日" }
-        ],
-        chain: [
-          { title: "异常识别", text: "台区出口电压偏高，部分末端光伏用户出现无法并网或发电量下降问题。", source: "案例问题排查" },
-          { title: "根因分析", text: "逆变器之间存在竞争上网现象，叠加台区电压基准偏高，导致光伏发电质量受影响。", source: "专项分析结论" },
-          { title: "措施生成", text: "采用光伏用户调相，配合配变降档，将台区电压回落至更合理区间。", source: "案例治理做法" },
-          { title: "效果验证", text: "在保障6户光伏用户正常发电前提下，7月17日老庙营2台区IEC电压合格率达到100%。", source: "案例效果表" }
-        ],
-        plan: [
-          { title: "第一步：逆变器调相", text: "通过光伏用户侧调相，缓解高电压与并网受限问题。" },
-          { title: "第二步：配变降档", text: "在末端不再出现低电压风险的条件下，降低台区出口电压。" },
-          { title: "第三步：合格率校核", text: "以7月16日至7月19日电压合格率变化验证策略效果。" }
-        ],
-        rows: [
-          {
-            caseId: "JB-CASE-04",
-            stage: "专项治理",
-            target: "承德丰宁老庙营2台区",
-            issue: "出口电压偏高，光伏用户并网与发电受影响",
-            keyData: "51户居民；6户光伏；7月17日IEC合格率100%",
-            measure: "光伏用户调相 + 配变降档",
-            effect: "兼顾发电恢复与电压合格率提升",
-            source: "典型案例集"
-          }
-        ],
-        comparison: [
-          "7月16日：老庙营2台区IEC电压合格率99.979%。",
-          "7月17日：实施组合措施后IEC电压合格率100%。",
-          "案例适合展示“新能源消纳 + 电压治理”双目标协同。"
-        ],
+            "id": "JB-CASE-04",
+            "title": "承德丰宁老庙营2台区：光伏逆变器无功调节 + 配变降档",
+            "region": "承德丰宁",
+            "location": "老庙营2台区",
+            "time": "2025年7月17日",
+            "caseType": "逆变器调相与配变降档",
+            "tags": [
+                  "光伏调相",
+                  "配变降档",
+                  "5–8kvar感性无功"
+            ],
+            "examples": [
+                  "查询承德丰宁老庙营2台区光伏调相与配变降档方案",
+                  "分析老庙营2台区电压偏高时逆变器吸收多少感性无功"
+            ],
+            "aliases": [
+                  "老庙营",
+                  "老庙营2",
+                  "光伏调相",
+                  "感性无功",
+                  "5-8kvar",
+                  "配变降档",
+                  "承德丰宁"
+            ],
+            "summary": "老庙营2台区方案强调“光伏用户调相 + 配变降档”的组合控制：当电压偏高时，光伏逆变器吸收5–8kvar感性无功，电压降低需求越大，吸收的感性无功越多；同时配变挡位由3档降至1档，协同缓解高电压问题。",
+            "focus": [
+                  {
+                        "label": "核心问题",
+                        "value": "出口电压偏高 + 光伏并网受限"
+                  },
+                  {
+                        "label": "逆变器策略",
+                        "value": "吸收感性无功 5–8kvar，越限越大吸收越多"
+                  },
+                  {
+                        "label": "配变策略",
+                        "value": "挡位由3档降低到1档"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询组合治理方案",
+                  "entity": "老庙营2台区",
+                  "scenario": "光伏导致高电压",
+                  "measure": "光伏调相 + 配变降档"
+            },
+            "sql": "/* 自然语言 → 组合治理方案查询 */\nSELECT\n  c.case_id,\n  c.case_name,\n  p.pv_user_count,\n  a.abnormal_reason,\n  m.measure_name,\n  e.iec_rate_before,\n  e.iec_rate_after\nFROM voltage_case_library c\nLEFT JOIN pv_profile p ON c.case_id = p.case_id\nLEFT JOIN abnormal_profile a ON c.case_id = a.case_id\nLEFT JOIN governance_measure m ON c.case_id = m.case_id\nLEFT JOIN governance_effect e ON c.case_id = e.case_id\nWHERE c.case_name LIKE '%老庙营2台区%'\n  AND m.measure_name IN ('光伏用户调相', '配变降档');",
+            "metrics": [
+                  {
+                        "label": "光伏用户",
+                        "value": "6户",
+                        "note": "专项排查对象"
+                  },
+                  {
+                        "label": "无功调节范围",
+                        "value": "5–8kvar",
+                        "note": "逆变器吸收感性无功"
+                  },
+                  {
+                        "label": "配变挡位",
+                        "value": "3档 → 1档",
+                        "note": "降低出口电压"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "异常识别",
+                        "text": "台区出口电压偏高，光伏用户存在发电受限与并网受影响问题。",
+                        "source": "案例背景"
+                  },
+                  {
+                        "title": "逆变器调节",
+                        "text": "通过光伏逆变器吸收感性无功5–8kvar，按越限程度动态加大吸收量。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "配变协同",
+                        "text": "将配变挡位由3档降低到1档，配合无功调节共同压降。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "效果验证",
+                        "text": "采用组合措施后，台区电压合格率得到提升。",
+                        "source": "典型案例成效"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "第一步：逆变器吸收感性无功",
+                        "text": "电压越上限时，按5–8kvar范围吸收感性无功，越限越大吸收越多。"
+                  },
+                  {
+                        "title": "第二步：配变降档",
+                        "text": "当电压由高向合理区间收敛时，将配变挡位由3档降至1档。"
+                  },
+                  {
+                        "title": "第三步：校核合格率",
+                        "text": "结合台区合格率与光伏并网状态验证组合治理效果。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-04",
+                        "stage": "组合调控",
+                        "target": "老庙营2台区",
+                        "issue": "出口电压偏高、逆变器竞争上网",
+                        "keyData": "感性无功5–8kvar；配变3档→1档",
+                        "measure": "光伏调相 + 配变降档",
+                        "effect": "降低高电压、改善并网表现",
+                        "source": "案例集 + 工作计划"
+                  }
+            ],
+            "comparison": [
+                  "调节前：台区存在出口电压偏高、末端光伏用户发电受限问题。",
+                  "调节中：逆变器吸收感性无功5–8kvar，并配合配变由3档降至1档。",
+                  "调节后：电压合格率提升，光伏用户并网与发电状态改善。"
+            ]
       },
       {
-        id: "JB-CASE-05",
-        title: "承德丰宁北关513南营南变压器：低压储能削峰填谷治理",
-        region: "承德丰宁",
-        location: "北关513南营南变压器",
-        time: "案例治理阶段",
-        caseType: "低压储能治理",
-        tags: ["储能协同", "光伏越级反送", "削峰填谷"],
-        examples: [
-          "查询北关513南营南变压器储能削峰填谷治理方案",
-          "分析南营南台区中午光伏高电压与晚间低电压的储能治理"
-        ],
-        aliases: ["南营南", "北关513", "储能", "FGESS-215K", "削峰填谷"],
-        summary: "北关513南营南变压器配变容量400kVA，光伏接入容量218kW，台区所带用户207户，其中光伏用户4户，一户光伏容量达196kW。案例通过在集中光伏用户侧安装液冷工商业储能设备，实现光伏削峰填谷，平抑中午发电电压波动，并缓解晚18时至22时末端低电压。",
-        focus: [
-          { label: "台区画像", value: "400kVA配变；218kW光伏接入；207户" },
-          { label: "核心设备", value: "FGESS-215K/100K-0.4OW储能设备" },
-          { label: "治理目标", value: "中午稳压 + 晚间缓解末端低电压" }
-        ],
-        parse: {
-          intent: "查询储能治理方案",
-          entity: "北关513南营南变压器",
-          scenario: "光伏高渗透下的昼夜电压波动",
-          measure: "低压储能削峰填谷"
-        },
-        sql: `/* 自然语言 → 储能治理案例检索 */
-SELECT
-  c.case_id,
-  c.case_name,
-  t.transformer_capacity,
-  p.pv_capacity,
-  p.user_count,
-  m.storage_device_model,
-  e.effect_summary
-FROM voltage_case_library c
-LEFT JOIN transformer_profile t ON c.case_id = t.case_id
-LEFT JOIN pv_profile p ON c.case_id = p.case_id
-LEFT JOIN storage_measure m ON c.case_id = m.case_id
-LEFT JOIN governance_effect e ON c.case_id = e.case_id
-WHERE c.case_name LIKE '%北关513南营南%'
-  AND m.storage_device_model LIKE '%FGESS-215K/100K-0.4OW%';`,
-        metrics: [
-          { label: "配变容量", value: "400kVA", note: "北关513南营南变压器" },
-          { label: "光伏接入", value: "218kW", note: "其中一户光伏196kW" },
-          { label: "核心设备", value: "FGESS-215K/100K", note: "储能型号标识" }
-        ],
-        chain: [
-          { title: "异常背景", text: "台区存在高比例光伏接入，光伏无法完全就地消纳，存在越级反送现象。", source: "案例总体情况" },
-          { title: "电压特征", text: "中午发电时段需要抑制高电压波动，晚18时至22时又要缓解末端低电压。", source: "案例应用范围与成效" },
-          { title: "治理逻辑", text: "集中光伏用户侧布置低压储能，通过削峰填谷实现有功时序平衡。", source: "储能治理方案" },
-          { title: "结论", text: "该案例体现储能在光伏电压越上限与晚高峰低电压场景下的协同支撑作用。", source: "案例总结" }
-        ],
-        plan: [
-          { title: "装置部署", text: "在集中光伏用户侧安装液冷工商业储能设备。" },
-          { title: "午间控制", text: "光伏大发时段吸收部分有功，平滑发电电压波动。" },
-          { title: "晚间控制", text: "18时至22时通过储能支撑，缓解末端用户低电压问题。" }
-        ],
-        rows: [
-          {
-            caseId: "JB-CASE-05",
-            stage: "储能协同治理",
-            target: "承德丰宁北关513南营南变压器",
-            issue: "中午光伏出力集中、晚间末端低电压",
-            keyData: "400kVA；光伏218kW；用户207户；月度IEC合格率97.85",
-            measure: "集中光伏用户侧安装低压储能设备",
-            effect: "实现削峰填谷，平抑中午电压并缓解晚间低电压",
-            source: "典型案例集"
-          }
-        ],
-        comparison: [
-          "治理对象：高渗透光伏台区的昼夜电压波动问题。",
-          "关键配置：400kVA配变、218kW光伏、FGESS-215K/100K-0.4OW储能设备。",
-          "文档提供了治理逻辑和场景效果，但未给出可直接引用的完整前后电压数值表。"
-        ],
+            "id": "JB-CASE-05",
+            "title": "承德丰宁北关513南营南变压器：储能双向有功调节",
+            "region": "承德丰宁",
+            "location": "北关513南营南变压器",
+            "time": "案例治理阶段",
+            "caseType": "低压储能治理",
+            "tags": [
+                  "低压储能",
+                  "削峰填谷",
+                  "50–100kW双向调节"
+            ],
+            "examples": [
+                  "查询北关513南营南变压器储能双向调节方案",
+                  "分析南营南台区电压高低不同时储能如何充放电"
+            ],
+            "aliases": [
+                  "北关513",
+                  "南营南",
+                  "储能",
+                  "50-100kW",
+                  "吸收有功",
+                  "发出有功",
+                  "承德丰宁"
+            ],
+            "summary": "北关513南营南变压器配变采用储能装置参与电压治理。工作计划要求突出双向功率调节：电压高的时刻，储能吸收有功功率50–100kW；电压低的时候，储能发出有功功率50–100kW，实现削峰填谷与电压支撑。",
+            "focus": [
+                  {
+                        "label": "台区画像",
+                        "value": "400kVA配变；218kW光伏；207户"
+                  },
+                  {
+                        "label": "储能策略",
+                        "value": "电压高吸收50–100kW；电压低发出50–100kW"
+                  },
+                  {
+                        "label": "治理目标",
+                        "value": "中午稳压 + 晚间缓解末端低电压"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询储能调节方案",
+                  "entity": "北关513南营南变压器",
+                  "scenario": "光伏高电压与晚间低电压",
+                  "measure": "储能双向有功调节"
+            },
+            "sql": "/* 自然语言 → 储能治理案例检索 */\nSELECT\n  c.case_id,\n  c.case_name,\n  t.transformer_capacity,\n  p.pv_capacity,\n  p.user_count,\n  m.storage_device_model,\n  e.effect_summary\nFROM voltage_case_library c\nLEFT JOIN transformer_profile t ON c.case_id = t.case_id\nLEFT JOIN pv_profile p ON c.case_id = p.case_id\nLEFT JOIN storage_measure m ON c.case_id = m.case_id\nLEFT JOIN governance_effect e ON c.case_id = e.case_id\nWHERE c.case_name LIKE '%北关513南营南%'\n  AND m.storage_device_model LIKE '%FGESS-215K/100K-0.4OW%';",
+            "metrics": [
+                  {
+                        "label": "配变容量",
+                        "value": "400kVA",
+                        "note": "北关513南营南变压器"
+                  },
+                  {
+                        "label": "光伏接入",
+                        "value": "218kW",
+                        "note": "其中一户光伏196kW"
+                  },
+                  {
+                        "label": "储能调节",
+                        "value": "±50–100kW",
+                        "note": "高压吸收、低压发出"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "异常背景",
+                        "text": "台区光伏接入规模较大，中午需要抑制电压抬升，晚间需要缓解末端低电压。",
+                        "source": "典型案例"
+                  },
+                  {
+                        "title": "控制思想",
+                        "text": "储能装置通过吸收或释放有功功率参与电压调节。",
+                        "source": "治理方案逻辑"
+                  },
+                  {
+                        "title": "工作计划约束",
+                        "text": "电压高时吸收50–100kW有功，电压低时发出50–100kW有功。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "治理目标",
+                        "text": "实现光伏削峰填谷，保障午间发电电压平稳并缓解晚间低电压。",
+                        "source": "案例成效描述"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "午间高电压时段",
+                        "text": "储能吸收50–100kW有功功率，抑制光伏大发引起的电压抬升。"
+                  },
+                  {
+                        "title": "晚间低电压时段",
+                        "text": "储能发出50–100kW有功功率，为末端用户提供电压支撑。"
+                  },
+                  {
+                        "title": "展示结果",
+                        "text": "结合运行曲线呈现削峰填谷逻辑，避免编造未给出的具体前后电压数值。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-05",
+                        "stage": "储能双向调节",
+                        "target": "北关513南营南变压器",
+                        "issue": "午间电压偏高、晚间低电压",
+                        "keyData": "高压吸收50–100kW；低压发出50–100kW",
+                        "measure": "储能削峰填谷",
+                        "effect": "稳定午间发电电压，缓解晚间低电压",
+                        "source": "案例集 + 工作计划"
+                  }
+            ],
+            "comparison": [
+                  "高电压阶段：储能吸收有功功率，削减局部电压抬升。",
+                  "低电压阶段：储能释放有功功率，提升末端电压支撑能力。",
+                  "案例资料未给出统一的前后电压数值，页面突出调节逻辑与控制范围。"
+            ]
       },
       {
-        id: "JB-CASE-ZT",
-        title: "唐山古冶张塔台区：增容分流、线径升级与无功补偿综合治理",
-        region: "唐山古冶",
-        location: "张塔台区",
-        time: "2025年治理前后对比",
-        caseType: "综合工程治理",
-        tags: ["双向越限", "增容分流", "无功补偿", "线径升级"],
-        examples: [
-          "查询张塔台区双向越限治理措施与成效",
-          "分析张塔台区178V到270V电压双向越限的综合治理方案"
-        ],
-        aliases: ["张塔", "张塔台区", "增容分流", "无功补偿", "线径升级"],
-        summary: "张塔台区属于典型电压双向越限场景：用户最低电压178V、最高电压270V，2025年1—6月电压合格率为77%。案例采用“增容分流、无功补偿、线径升级”三位一体治理，改造后7—9月电压合格率达到90%，月平均越限时长下降超过80%。",
-        focus: [
-          { label: "治理前", value: "最低178V；最高270V；合格率77%" },
-          { label: "主要措施", value: "增容分流 + 240平方导线 + 120kvar无功补偿" },
-          { label: "治理后", value: "合格率90%；最低电压基本达到200V以上" }
-        ],
-        parse: {
-          intent: "查询综合治理成效",
-          entity: "张塔台区",
-          scenario: "末端低电压与光伏高电压并存",
-          measure: "增容分流 + 线径升级 + 无功补偿"
-        },
-        sql: `/* 自然语言 → 综合治理案例查询 */
-SELECT
-  c.case_id,
-  c.case_name,
-  a.min_voltage_before,
-  a.max_voltage_before,
-  m.capacity_upgrade,
-  m.conductor_upgrade,
-  m.reactive_compensation,
-  e.voltage_qualified_rate_before,
-  e.voltage_qualified_rate_after,
-  e.overlimit_duration_reduction
-FROM voltage_case_library c
-LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
-LEFT JOIN composite_measure m ON c.case_id = m.case_id
-LEFT JOIN governance_effect e ON c.case_id = e.case_id
-WHERE c.case_name LIKE '%张塔台区%';`,
-        metrics: [
-          { label: "治理前电压范围", value: "178–270V", note: "双向越限显著" },
-          { label: "电压合格率", value: "77% → 90%", note: "治理后提升13个百分点" },
-          { label: "越限时长", value: "下降 >80%", note: "治理效果明显" }
-        ],
-        chain: [
-          { title: "异常识别", text: "该台区最低电压仅178V，最高电压达270V，属于典型双向越限。", source: "案例总体情况" },
-          { title: "根因归纳", text: "供电半径长、线径细、配变容量不足，以及15户光伏用户共同造成了双向越限。", source: "问题诊断" },
-          { title: "方案形成", text: "采用增容分流缩短供电半径、线径升级降低压降、无功补偿稳定电压幅值。", source: "主要做法" },
-          { title: "成效验证", text: "电压合格率由77%提升至90%，越限时长下降超过80%，用户最低电压基本达到200V以上。", source: "工作成效" }
-        ],
-        plan: [
-          { title: "增容分流", text: "新增400kVA变压器，将原台区拆分为两个供电单元，负载率由86%降至43%。" },
-          { title: "线径升级", text: "将原导线升级为240平方毫米绝缘导线，降低线路压降损耗。" },
-          { title: "无功补偿", text: "按照120kvar配置无功补偿，抑制光伏带来的电压抬升并稳定电压。" }
-        ],
-        rows: [
-          {
-            caseId: "JB-CASE-ZT",
-            stage: "2025年1—6月 → 7—9月",
-            target: "唐山古冶张塔台区",
-            issue: "最低178V、最高270V，电压双向越限",
-            keyData: "合格率77%；负载率86%；15户光伏用户",
-            measure: "增容分流 + 线径升级 + 120kvar无功补偿",
-            effect: "合格率90%；越限时长下降>80%；最低电压基本达200V以上",
-            source: "典型案例集"
-          }
-        ],
-        comparison: [
-          "治理前：电压合格率77%，低压侧最低178V、最高270V。",
-          "治理后：7—9月电压合格率90%，月平均越限时长下降超过80%。",
-          "该案例最适合展示“综合工程治理”的策略生成与效果评估。"
-        ],
+            "id": "JB-CASE-ZT",
+            "title": "10千伏吕变511吕塔线张塔台区：无功补偿分档调控",
+            "region": "唐山古冶",
+            "location": "张塔台区",
+            "time": "2025年治理前后对比",
+            "caseType": "综合工程治理",
+            "tags": [
+                  "无功补偿",
+                  "10/20/30kvar",
+                  "分档投入"
+            ],
+            "examples": [
+                  "查询张塔台区无功补偿10 20 30kvar分档调控方案",
+                  "分析张塔台区电压偏高时应投入多大无功补偿容量"
+            ],
+            "aliases": [
+                  "张塔台区",
+                  "张塔",
+                  "吕变511",
+                  "吕塔线",
+                  "无功补偿",
+                  "10kvar",
+                  "20kvar",
+                  "30kvar"
+            ],
+            "summary": "张塔台区原案例属于典型双向越限场景。结合下一步工作计划，页面聚焦“无功补偿调控措施”的分档演示：当电压偏高时，可按10kvar、20kvar、30kvar逐级投入，电压需要降低越多，投入的补偿容量越大。",
+            "focus": [
+                  {
+                        "label": "治理前背景",
+                        "value": "最低178V；最高270V；存在双向越限"
+                  },
+                  {
+                        "label": "演示重点",
+                        "value": "无功补偿分档投入 10 / 20 / 30kvar"
+                  },
+                  {
+                        "label": "调控规则",
+                        "value": "电压降低需求越大，投入容量越大"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询无功补偿调控策略",
+                  "entity": "张塔台区",
+                  "scenario": "电压偏高调控",
+                  "measure": "10/20/30kvar分档无功补偿"
+            },
+            "sql": "/* 自然语言 → 综合治理案例查询 */\nSELECT\n  c.case_id,\n  c.case_name,\n  a.min_voltage_before,\n  a.max_voltage_before,\n  m.capacity_upgrade,\n  m.conductor_upgrade,\n  m.reactive_compensation,\n  e.voltage_qualified_rate_before,\n  e.voltage_qualified_rate_after,\n  e.overlimit_duration_reduction\nFROM voltage_case_library c\nLEFT JOIN abnormal_profile a ON c.case_id = a.case_id\nLEFT JOIN composite_measure m ON c.case_id = m.case_id\nLEFT JOIN governance_effect e ON c.case_id = e.case_id\nWHERE c.case_name LIKE '%张塔台区%';",
+            "metrics": [
+                  {
+                        "label": "治理前电压范围",
+                        "value": "178–270V",
+                        "note": "案例背景：双向越限"
+                  },
+                  {
+                        "label": "补偿容量档位",
+                        "value": "10 / 20 / 30kvar",
+                        "note": "工作计划指定的演示档位"
+                  },
+                  {
+                        "label": "调节逻辑",
+                        "value": "偏差越大 → 容量越高",
+                        "note": "按越限程度分档投入"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "背景识别",
+                        "text": "张塔台区存在明显电压双向越限，治理需求突出。",
+                        "source": "典型案例"
+                  },
+                  {
+                        "title": "演示侧重点",
+                        "text": "本页面聚焦无功补偿调控，而非完整工程改造流程。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "分档规则",
+                        "text": "电压偏高时投入10kvar、20kvar或30kvar无功补偿，越限越明显，投入容量越大。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "输出要求",
+                        "text": "页面展示补偿档位与控制逻辑，便于后续接入智能体推理。",
+                        "source": "工作计划"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "一级调节",
+                        "text": "轻度电压偏高时，投入10kvar无功补偿。"
+                  },
+                  {
+                        "title": "二级调节",
+                        "text": "中度电压偏高时，投入20kvar无功补偿。"
+                  },
+                  {
+                        "title": "三级调节",
+                        "text": "电压需进一步压降时，投入30kvar无功补偿。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-ZT",
+                        "stage": "无功补偿分档",
+                        "target": "张塔台区",
+                        "issue": "电压偏高调控",
+                        "keyData": "10 / 20 / 30kvar",
+                        "measure": "无功补偿分档投入",
+                        "effect": "按越限程度逐级压降",
+                        "source": "案例集 + 工作计划"
+                  }
+            ],
+            "comparison": [
+                  "原案例背景：张塔台区最低178V、最高270V，属于典型双向越限。",
+                  "本演示聚焦高电压侧的无功补偿调控。",
+                  "控制规则：10→20→30kvar分档投入，电压降低需求越大，补偿容量越高。"
+            ]
       },
       {
-        id: "JB-CASE-NG6",
-        title: "承德营子区南沟六组公变：串联型智能配网调压装置治理光伏高电压",
-        region: "承德营子区",
-        location: "南沟六组公变",
-        time: "2025年9月4日投运",
-        caseType: "串联型智能调压装置",
-        tags: ["低压出口高", "光伏反送", "串联调压"],
-        examples: [
-          "查询营子区南沟六组公变串联型智能调压装置治理效果",
-          "分析南沟六组公变安装调压器前后电压指数变化"
-        ],
-        aliases: ["南沟六组", "南沟六组公变", "串联型智能配网调压", "营子区"],
-        summary: "南沟六组公变配变出口电压约245V，且分布式光伏渗透率较大，导致低压IEC合格指数偏低。2025年9月4日安装具备双向调节能力的三相低压调压器后，台区IEC电压指数由28.41%提升至100%，用户电压范围由238.6–255.3V收敛至215.2–230.5V。",
-        focus: [
-          { label: "治理前", value: "IEC指数28.41%；用户238.6–255.3V" },
-          { label: "核心设备", value: "三相低压串联型智能调压装置" },
-          { label: "治理后", value: "IEC指数100%；用户215.2–230.5V" }
-        ],
-        parse: {
-          intent: "查询设备投运成效",
-          entity: "南沟六组公变",
-          scenario: "光伏反送导致高电压",
-          measure: "串联型智能配网调压装置"
-        },
-        sql: `/* 自然语言 → 调压装置成效查询 */
-SELECT
-  c.case_id,
-  c.case_name,
-  a.voltage_range_before,
-  m.device_name,
-  m.install_date,
-  e.iec_index_before,
-  e.iec_index_after,
-  e.voltage_range_after
-FROM voltage_case_library c
-LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
-LEFT JOIN device_measure m ON c.case_id = m.case_id
-LEFT JOIN governance_effect e ON c.case_id = e.case_id
-WHERE c.case_name LIKE '%南沟六组公变%';`,
-        metrics: [
-          { label: "IEC电压指数", value: "28.41% → 100%", note: "9月3日 vs 9月5日" },
-          { label: "用户电压范围", value: "238.6–255.3V → 215.2–230.5V", note: "调压前后对比" },
-          { label: "设备投运", value: "2025-09-04", note: "三相低压调压器" }
-        ],
-        chain: [
-          { title: "现象", text: "配变出口电压约245V，低压侧用户电压长期偏高。", source: "案例总体情况" },
-          { title: "原因", text: "配变出口电压高叠加分布式光伏反送，造成低压侧电压越上限。", source: "问题诊断" },
-          { title: "措施", text: "安装串联型智能配网调压装置，实时检测电压并输出反向补偿电压。", source: "主要做法" },
-          { title: "成效", text: "台区IEC指数提升至100%，用户电压稳定在215.2–230.5V范围内。", source: "工作成效" }
-        ],
-        plan: [
-          { title: "装置接入", text: "调压器串联接入低压配变台区，安装在低压1号杆位置。" },
-          { title: "差值控制", text: "实时检测电网电压，与目标基准电压比较后输出等值反向补偿电压。" },
-          { title: "结果复核", text: "用IEC指数和低压用户电压范围进行双指标验证。" }
-        ],
-        rows: [
-          {
-            caseId: "JB-CASE-NG6",
-            stage: "9月3日 → 9月5日",
-            target: "承德营子区南沟六组公变",
-            issue: "配变出口电压高、光伏反送引起高电压",
-            keyData: "用户电压238.6–255.3V；IEC指数28.41%",
-            measure: "安装串联型智能配网调压装置",
-            effect: "用户电压215.2–230.5V；IEC指数100%",
-            source: "典型案例集"
-          }
-        ],
-        comparison: [
-          "治理前：9月3日IEC电压指数28.41%，低压用户电压238.6–255.3V。",
-          "治理后：9月5日IEC电压指数100%，低压用户电压215.2–230.5V。",
-          "该案例能够直观体现设备投运前后的电压改善效果。"
-        ],
+            "id": "JB-CASE-NG6",
+            "title": "营子区南沟六组公变：调压器双向给定电压控制",
+            "region": "承德营子区",
+            "location": "南沟六组公变",
+            "time": "2025年9月4日投运",
+            "caseType": "串联型智能调压装置",
+            "tags": [
+                  "调压器",
+                  "双向给定",
+                  "前后对比"
+            ],
+            "examples": [
+                  "查询营子区南沟六组公变调压器双向控制方案",
+                  "分析南沟六组公变电压偏高和偏低时调压器如何设定"
+            ],
+            "aliases": [
+                  "南沟六组",
+                  "南沟六组公变",
+                  "调压器",
+                  "双向给定",
+                  "营子区"
+            ],
+            "summary": "南沟六组公变案例展示调压器的双向给定电压控制思路：电压偏高时，调压器给定电压偏低；电压偏低时，调压器给定电压偏高，并结合治理前后用户电压与IEC指数进行结果展示。",
+            "focus": [
+                  {
+                        "label": "控制规则",
+                        "value": "高电压→给定电压偏低；低电压→给定电压偏高"
+                  },
+                  {
+                        "label": "治理前",
+                        "value": "IEC指数28.41%；用户238.6–255.3V"
+                  },
+                  {
+                        "label": "治理后",
+                        "value": "IEC指数100%；用户215.2–230.5V"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询调压器控制方案",
+                  "entity": "南沟六组公变",
+                  "scenario": "配变出口高电压与电压异常",
+                  "measure": "调压器双向给定控制"
+            },
+            "sql": "/* 自然语言 → 调压装置成效查询 */\nSELECT\n  c.case_id,\n  c.case_name,\n  a.voltage_range_before,\n  m.device_name,\n  m.install_date,\n  e.iec_index_before,\n  e.iec_index_after,\n  e.voltage_range_after\nFROM voltage_case_library c\nLEFT JOIN abnormal_profile a ON c.case_id = a.case_id\nLEFT JOIN device_measure m ON c.case_id = m.case_id\nLEFT JOIN governance_effect e ON c.case_id = e.case_id\nWHERE c.case_name LIKE '%南沟六组公变%';",
+            "metrics": [
+                  {
+                        "label": "IEC电压指数",
+                        "value": "28.41% → 100%",
+                        "note": "9月3日 vs 9月5日"
+                  },
+                  {
+                        "label": "用户电压范围",
+                        "value": "238.6–255.3V → 215.2–230.5V",
+                        "note": "调压前后对比"
+                  },
+                  {
+                        "label": "设备投运",
+                        "value": "2025-09-04",
+                        "note": "三相低压调压器"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "现象",
+                        "text": "配变出口电压约245V，低压侧用户电压长期偏高。",
+                        "source": "案例总体情况"
+                  },
+                  {
+                        "title": "原因",
+                        "text": "配变出口电压高叠加分布式光伏反送，造成低压侧电压越上限。",
+                        "source": "问题诊断"
+                  },
+                  {
+                        "title": "措施",
+                        "text": "安装串联型智能配网调压装置，实时检测电压并输出反向补偿电压。",
+                        "source": "主要做法"
+                  },
+                  {
+                        "title": "成效",
+                        "text": "台区IEC指数提升至100%，用户电压稳定在215.2–230.5V范围内。",
+                        "source": "工作成效"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "步骤1：判断偏差方向",
+                        "text": "识别当前是电压偏高还是偏低。"
+                  },
+                  {
+                        "title": "步骤2：调整给定电压",
+                        "text": "偏高时给定电压下移，偏低时给定电压上移。"
+                  },
+                  {
+                        "title": "步骤3：对比前后效果",
+                        "text": "结合IEC指数和用户电压范围展示调压器治理效果。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-NG6",
+                        "stage": "调压器双向控制",
+                        "target": "南沟六组公变",
+                        "issue": "电压偏高与电压波动",
+                        "keyData": "238.6–255.3V → 215.2–230.5V",
+                        "measure": "调压器给定电压双向调整",
+                        "effect": "IEC指数28.41% → 100%",
+                        "source": "案例集 + 工作计划"
+                  }
+            ],
+            "comparison": [
+                  "调节前：用户电压238.6–255.3V，IEC指数28.41%。",
+                  "调节后：用户电压215.2–230.5V，IEC指数100%。",
+                  "控制逻辑：高压时下调给定，低压时上调给定。"
+            ]
       },
       {
-        id: "JB-CASE-WSZ",
-        title: "滦州无税庄一村（新）：配变分接头动态调档提升电压合格率",
-        region: "唐山滦州",
-        location: "无税庄一村（新）",
-        time: "源网荷协同治理阶段",
-        caseType: "配变分接头调档",
-        tags: ["运维调档", "零成本治理", "动态监测"],
-        examples: [
-          "查询滦州无税庄一村新台区分接头调档效果",
-          "分析无税庄一村配变档位优化后电压指数提升情况"
-        ],
-        aliases: ["无税庄", "无税庄一村", "配变分接头", "档位调节", "滦州"],
-        summary: "无税庄一村（新）通过利用采集系统分析午后及夜间负荷高峰数据，在电压指数突降时及时启动配变分接头调档程序，确保输出电压保持在合理区间。案例显示，IEC电压指数由61.117提升至99.108，属于典型的低成本、快响应运维治理案例。",
-        focus: [
-          { label: "核心动作", value: "配变分接头调档" },
-          { label: "治理特色", value: "运维侧快速调整，零成本或低成本" },
-          { label: "代表性成效", value: "IEC指数61.117 → 99.108" }
-        ],
-        parse: {
-          intent: "查询运维调档成效",
-          entity: "无税庄一村（新）",
-          scenario: "负荷变化导致电压指数突降",
-          measure: "配变分接头动态调档"
-        },
-        sql: `/* 自然语言 → 运维调档案例查询 */
-SELECT
-  c.case_id,
-  c.case_name,
-  a.iec_index_before,
-  m.measure_name,
-  m.adjustment_logic,
-  e.iec_index_after
-FROM voltage_case_library c
-LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
-LEFT JOIN operation_measure m ON c.case_id = m.case_id
-LEFT JOIN governance_effect e ON c.case_id = e.case_id
-WHERE c.case_name LIKE '%无税庄一村%'
-  AND m.measure_name LIKE '%分接头调档%';`,
-        metrics: [
-          { label: "治理方式", value: "分接头调档", note: "动态运维措施" },
-          { label: "IEC指数", value: "61.117 → 99.108", note: "提升37.991" },
-          { label: "适配场景", value: "负荷随时段变化", note: "档位需跟随调整" }
-        ],
-        chain: [
-          { title: "异常识别", text: "台区电压指数在午后及夜间负荷变化时段出现明显下滑。", source: "采集系统分析" },
-          { title: "原因分析", text: "运行档位未能及时跟随负荷特性变化，导致电压质量指标偏低。", source: "源网荷协同治理思路" },
-          { title: "处置策略", text: "通过动态调档，及时将配变输出电压恢复到合理区间。", source: "治理做法" },
-          { title: "成效", text: "无税庄一村（新）台区IEC电压指数由61.117提升至99.108。", source: "治理效果表" }
-        ],
-        plan: [
-          { title: "监测预判", text: "利用采集系统分析午后与夜间负荷高峰的电压趋势。" },
-          { title: "触发调档", text: "当电压指数出现突降时，启动分接头档位调整。" },
-          { title: "闭环验证", text: "以IEC电压指数提升情况验证调档有效性。" }
-        ],
-        rows: [
-          {
-            caseId: "JB-CASE-WSZ",
-            stage: "调档前 → 调档后",
-            target: "唐山滦州无税庄一村（新）",
-            issue: "负荷变化导致电压指数下降，档位不匹配",
-            keyData: "IEC指数61.117",
-            measure: "配变分接头动态调档",
-            effect: "IEC指数提升至99.108",
-            source: "典型案例集"
-          }
-        ],
-        comparison: [
-          "治理前：无税庄一村（新）IEC电压指数61.117。",
-          "治理后：通过分接头调档，IEC电压指数提升至99.108。",
-          "该案例体现‘无需新增大设备，也能通过运维策略显著改善电压质量’。"
-        ],
+            "id": "JB-CASE-WSZ",
+            "title": "滦州市无税庄一村：配变分接头3档提升至4–5档",
+            "region": "唐山滦州",
+            "location": "无税庄一村（新）",
+            "time": "源网荷协同治理阶段",
+            "caseType": "配变分接头调档",
+            "tags": [
+                  "分接头调档",
+                  "3档→4–5档",
+                  "电压突降"
+            ],
+            "examples": [
+                  "查询滦州市无税庄一村配变分接头调档方案",
+                  "分析无税庄一村电压突降时为何由3档提高到4至5档"
+            ],
+            "aliases": [
+                  "无税庄",
+                  "无税庄一村",
+                  "分接头调档",
+                  "3档",
+                  "5档",
+                  "滦州"
+            ],
+            "summary": "无税庄一村案例结合工作计划，突出电压突降场景下的配变分接头调档逻辑：当电压明显下降时，将配变挡位由3档提高到4–5档区间，以提升输出电压并改善电压合格率。",
+            "focus": [
+                  {
+                        "label": "触发条件",
+                        "value": "电压突降"
+                  },
+                  {
+                        "label": "调档策略",
+                        "value": "配变挡位由3档提高至4–5档区间"
+                  },
+                  {
+                        "label": "代表成效",
+                        "value": "IEC指数61.117 → 99.108"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询配变调档方案",
+                  "entity": "无税庄一村",
+                  "scenario": "电压突降",
+                  "measure": "分接头3档提升到4–5档"
+            },
+            "sql": "/* 自然语言 → 运维调档案例查询 */\nSELECT\n  c.case_id,\n  c.case_name,\n  a.iec_index_before,\n  m.measure_name,\n  m.adjustment_logic,\n  e.iec_index_after\nFROM voltage_case_library c\nLEFT JOIN abnormal_profile a ON c.case_id = a.case_id\nLEFT JOIN operation_measure m ON c.case_id = m.case_id\nLEFT JOIN governance_effect e ON c.case_id = e.case_id\nWHERE c.case_name LIKE '%无税庄一村%'\n  AND m.measure_name LIKE '%分接头调档%';",
+            "metrics": [
+                  {
+                        "label": "治理前IEC指数",
+                        "value": "61.117",
+                        "note": "电压质量偏低"
+                  },
+                  {
+                        "label": "治理后IEC指数",
+                        "value": "99.108",
+                        "note": "调档后明显改善"
+                  },
+                  {
+                        "label": "挡位调整",
+                        "value": "3档 → 4–5档",
+                        "note": "电压突降时提升输出"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "现象识别",
+                        "text": "电压指数出现突降，说明当前输出电压难以覆盖负荷需求。",
+                        "source": "典型案例"
+                  },
+                  {
+                        "title": "策略选择",
+                        "text": "通过提高分接头档位，增加输出电压支撑能力。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "调档规则",
+                        "text": "由3档提高到4–5档区间，以应对电压越下限或突降。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "效果验证",
+                        "text": "IEC指数由61.117提升至99.108。",
+                        "source": "案例成效"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "步骤1：识别低压触发",
+                        "text": "当采集系统发现电压突降或明显越下限时，启动调档逻辑。"
+                  },
+                  {
+                        "title": "步骤2：提高挡位",
+                        "text": "将配变分接头由3档提高至4–5档区间。"
+                  },
+                  {
+                        "title": "步骤3：闭环核验",
+                        "text": "使用IEC指数变化验证调档是否有效。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-WSZ",
+                        "stage": "分接头调档",
+                        "target": "无税庄一村",
+                        "issue": "电压突降",
+                        "keyData": "3档 → 4–5档",
+                        "measure": "配变分接头上调",
+                        "effect": "IEC指数61.117 → 99.108",
+                        "source": "案例集 + 工作计划"
+                  }
+            ],
+            "comparison": [
+                  "调档前：电压指数偏低，存在电压突降问题。",
+                  "调档过程：分接头由3档提高到4–5档区间。",
+                  "调档后：IEC指数提升至99.108。"
+            ]
+      },
+      {
+            "id": "JB-CASE-OLTC-REGION",
+            "title": "廊坊霸州等区域台区：有载调压变分档控制",
+            "region": "廊坊霸州及周边",
+            "location": "永清、三河、霸州、文安、香河、大城等台区",
+            "time": "策略演示",
+            "caseType": "有载调压变控制",
+            "tags": [
+                  "有载调压变",
+                  "越上限降档",
+                  "越下限升档"
+            ],
+            "examples": [
+                  "查询廊坊霸州等区域有载调压变控制策略",
+                  "分析电压越上限和越下限时有载调压变如何调档"
+            ],
+            "aliases": [
+                  "廊坊霸州",
+                  "永清",
+                  "三河",
+                  "文安",
+                  "香河",
+                  "大城",
+                  "有载调压变",
+                  "1档",
+                  "2档",
+                  "4档",
+                  "5档"
+            ],
+            "summary": "该方向用于展示有载调压变的双向挡位控制：电压突降时，配变挡位由3档提高到4–5档区间；电压越上限时，挡位调低，通常降至1档或2档，使电压回到合理范围。",
+            "focus": [
+                  {
+                        "label": "低电压策略",
+                        "value": "3档提高至4–5档"
+                  },
+                  {
+                        "label": "高电压策略",
+                        "value": "越上限时降低至1档或2档"
+                  },
+                  {
+                        "label": "展示目的",
+                        "value": "形成有载调压变的规则化推理样例"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询有载调压变策略",
+                  "entity": "廊坊霸州等区域台区",
+                  "scenario": "电压越上限或越下限",
+                  "measure": "有载调压变分档控制"
+            },
+            "sql": "SELECT case_name, area, voltage_state, tap_before, tap_after, control_rule FROM voltage_governance_cases WHERE area LIKE '%廊坊%' AND measure_type='有载调压变';",
+            "metrics": [
+                  {
+                        "label": "越下限调档",
+                        "value": "3档 → 4–5档",
+                        "note": "提升输出电压"
+                  },
+                  {
+                        "label": "越上限调档",
+                        "value": "降至1档或2档",
+                        "note": "压低输出电压"
+                  },
+                  {
+                        "label": "目标",
+                        "value": "回到限值范围内",
+                        "note": "用于策略演示"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "状态识别",
+                        "text": "先判断当前是电压越上限还是越下限。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "低压场景",
+                        "text": "电压突降时，提高配变挡位，由3档升至4–5档区间。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "高压场景",
+                        "text": "电压越上限时，下调挡位到1档或2档。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "输出目标",
+                        "text": "使调节后的电压回到允许范围。",
+                        "source": "工作计划"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "规则1",
+                        "text": "越下限：3档提高到4–5档。"
+                  },
+                  {
+                        "title": "规则2",
+                        "text": "越上限：挡位降低到1档或2档。"
+                  },
+                  {
+                        "title": "规则3",
+                        "text": "以限值范围为最终闭环目标。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-OLTC-REGION",
+                        "stage": "有载调压变",
+                        "target": "廊坊霸州等区域台区",
+                        "issue": "电压高低双向越限",
+                        "keyData": "3→4–5档；越上限降至1–2档",
+                        "measure": "有载调压变分档控制",
+                        "effect": "目标为回到限值范围内",
+                        "source": "工作计划"
+                  }
+            ],
+            "comparison": [
+                  "低电压策略：提高挡位增强电压支撑。",
+                  "高电压策略：降低挡位抑制电压抬升。",
+                  "该案例为规则型演示，用于补充智能体策略库。"
+            ]
+      },
+      {
+            "id": "JB-CASE-BASHI",
+            "title": "滦平县巴色516线路一间房公变：调压器 + 无功补偿协同",
+            "region": "滦平县",
+            "location": "巴色516线路一间房公变",
+            "time": "策略演示",
+            "caseType": "多设备协同调节",
+            "tags": [
+                  "调压器",
+                  "无功补偿",
+                  "多设备同时调节"
+            ],
+            "examples": [
+                  "查询滦平县巴色516线路一间房公变调压器加无功补偿方案",
+                  "分析一间房公变电压低时调压器和电容器如何协同"
+            ],
+            "aliases": [
+                  "滦平县",
+                  "巴色516",
+                  "一间房公变",
+                  "调压器",
+                  "无功补偿",
+                  "电容器",
+                  "50-100kvar"
+            ],
+            "summary": "该场景用于展示两个设备同时调节的协同策略：调压器沿用双向给定电压逻辑；当电压偏低时，无功补偿装置投入电容器50–100kvar，多个设备同步参与调节。",
+            "focus": [
+                  {
+                        "label": "设备组合",
+                        "value": "调压器 + 无功补偿装置"
+                  },
+                  {
+                        "label": "低电压措施",
+                        "value": "投入电容器50–100kvar"
+                  },
+                  {
+                        "label": "策略特征",
+                        "value": "两个或多个设备同时调节"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询多设备协同方案",
+                  "entity": "巴色516线路一间房公变",
+                  "scenario": "低电压场景",
+                  "measure": "调压器 + 无功补偿"
+            },
+            "sql": "SELECT feeder, transformer, voltage_state, regulator_rule, capacitor_capacity FROM voltage_strategy_cases WHERE transformer LIKE '%一间房公变%';",
+            "metrics": [
+                  {
+                        "label": "无功补偿容量",
+                        "value": "50–100kvar",
+                        "note": "电压低时投入电容器"
+                  },
+                  {
+                        "label": "调压器控制",
+                        "value": "双向给定",
+                        "note": "高压下调、低压上调"
+                  },
+                  {
+                        "label": "协同方式",
+                        "value": "同时调节",
+                        "note": "多设备联合"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "场景判别",
+                        "text": "当前场景以电压偏低为主要问题。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "调压器动作",
+                        "text": "调压器采用前述双向给定电压逻辑参与控制。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "无功补偿动作",
+                        "text": "电压低时投入50–100kvar电容器。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "协同结论",
+                        "text": "通过两个设备同步调节，构成多设备协同样例。",
+                        "source": "工作计划"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "步骤1",
+                        "text": "识别电压偏低状态。"
+                  },
+                  {
+                        "title": "步骤2",
+                        "text": "调压器按低电压逻辑提高给定电压。"
+                  },
+                  {
+                        "title": "步骤3",
+                        "text": "无功补偿装置投入50–100kvar电容器，实现协同支撑。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-BASHI",
+                        "stage": "多设备协同",
+                        "target": "一间房公变",
+                        "issue": "电压偏低",
+                        "keyData": "电容器50–100kvar",
+                        "measure": "调压器 + 无功补偿",
+                        "effect": "形成联合调节策略",
+                        "source": "工作计划"
+                  }
+            ],
+            "comparison": [
+                  "单设备调节：只能从一个维度修正电压。",
+                  "协同调节：调压器与无功补偿共同参与。",
+                  "该案例重点展示“两个或多个设备同时调节”的策略逻辑。"
+            ]
+      },
+      {
+            "id": "JB-CASE-JZ-NWX",
+            "title": "廊坊广阳九州南务西台区：有载调压控制装置",
+            "region": "廊坊广阳",
+            "location": "九州南务西台区柱上变压器",
+            "time": "策略演示",
+            "caseType": "有载调压控制装置",
+            "tags": [
+                  "有载调压",
+                  "1–2档",
+                  "4–5档"
+            ],
+            "examples": [
+                  "查询廊坊广阳九州南务西台区有载调压控制方案",
+                  "分析南务西台区电压越限时挡位如何变化"
+            ],
+            "aliases": [
+                  "广阳",
+                  "九州",
+                  "南务西",
+                  "有载调压控制装置",
+                  "1档",
+                  "2档",
+                  "4档",
+                  "5档"
+            ],
+            "summary": "该案例突出有载调压控制装置的双向规则：电压越上限时，挡位降低到1档或2档；电压越下限时，挡位升高到4档或5档，目标是让电压回到限值范围内。",
+            "focus": [
+                  {
+                        "label": "越上限动作",
+                        "value": "降低至1档或2档"
+                  },
+                  {
+                        "label": "越下限动作",
+                        "value": "升高至4档或5档"
+                  },
+                  {
+                        "label": "控制目标",
+                        "value": "电压回到限值范围内"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询有载调压控制方案",
+                  "entity": "九州南务西台区柱上变压器",
+                  "scenario": "电压越上限 / 越下限",
+                  "measure": "有载调压控制装置"
+            },
+            "sql": "SELECT transformer_name, voltage_state, tap_command, target_range FROM voltage_control_cases WHERE transformer_name LIKE '%南务西%';",
+            "metrics": [
+                  {
+                        "label": "高电压挡位",
+                        "value": "1档或2档",
+                        "note": "用于压降"
+                  },
+                  {
+                        "label": "低电压挡位",
+                        "value": "4档或5档",
+                        "note": "用于升压"
+                  },
+                  {
+                        "label": "目标状态",
+                        "value": "限值范围内",
+                        "note": "闭环控制"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "异常判断",
+                        "text": "系统先判断当前是越上限还是越下限。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "高压处理",
+                        "text": "电压越上限时，降低挡位到1档或2档。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "低压处理",
+                        "text": "电压越下限时，升高挡位到4档或5档。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "闭环目标",
+                        "text": "控制目标是让电压回到限值范围内。",
+                        "source": "工作计划"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "规则1",
+                        "text": "越上限 → 挡位降至1或2档。"
+                  },
+                  {
+                        "title": "规则2",
+                        "text": "越下限 → 挡位升至4或5档。"
+                  },
+                  {
+                        "title": "规则3",
+                        "text": "以电压进入限值范围作为收敛目标。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-JZ-NWX",
+                        "stage": "有载调压控制",
+                        "target": "九州南务西台区",
+                        "issue": "电压高低越限",
+                        "keyData": "高压1–2档；低压4–5档",
+                        "measure": "有载调压控制装置",
+                        "effect": "目标为限值范围内",
+                        "source": "工作计划"
+                  }
+            ],
+            "comparison": [
+                  "越上限时：通过降档抑制电压偏高。",
+                  "越下限时：通过升档缓解电压偏低。",
+                  "该案例用于强化“规则化自动调档”展示。"
+            ]
+      },
+      {
+            "id": "JB-CASE-MF1",
+            "title": "马坊村1号综合台区：低压线路自动调压器",
+            "region": "马坊村",
+            "location": "马坊村1号综合台区",
+            "time": "策略演示",
+            "caseType": "低压线路自动调压器",
+            "tags": [
+                  "自动调压器",
+                  "215V",
+                  "230V"
+            ],
+            "examples": [
+                  "查询马坊村1号综合台区低压线路自动调压器方案",
+                  "分析电压越上限时215V与越下限时230V的设定逻辑"
+            ],
+            "aliases": [
+                  "马坊村",
+                  "马坊村1号",
+                  "自动调压器",
+                  "215V",
+                  "230V"
+            ],
+            "summary": "该方向展示低压线路自动调压器的设定值策略：电压越上限时，将调压器电压设为约215V；电压越下限时，将调压器电压设为约230V，以便把用户侧电压拉回合理区间。",
+            "focus": [
+                  {
+                        "label": "越上限设定",
+                        "value": "调压器电压约215V"
+                  },
+                  {
+                        "label": "越下限设定",
+                        "value": "调压器电压约230V"
+                  },
+                  {
+                        "label": "展示重点",
+                        "value": "自动调压器设定值切换"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询自动调压器设定策略",
+                  "entity": "马坊村1号综合台区",
+                  "scenario": "电压越上限 / 越下限",
+                  "measure": "低压线路自动调压器"
+            },
+            "sql": "SELECT area, transformer, voltage_state, regulator_setpoint FROM automatic_regulator_cases WHERE transformer LIKE '%马坊村1号%';",
+            "metrics": [
+                  {
+                        "label": "越上限设定",
+                        "value": "215V左右",
+                        "note": "用于抑制偏高"
+                  },
+                  {
+                        "label": "越下限设定",
+                        "value": "230V左右",
+                        "note": "用于提升偏低"
+                  },
+                  {
+                        "label": "控制方式",
+                        "value": "自动切换",
+                        "note": "按电压状态调整"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "状态识别",
+                        "text": "判断当前电压是越上限还是越下限。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "高压设定",
+                        "text": "越上限时，将自动调压器电压设定为215V左右。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "低压设定",
+                        "text": "越下限时，将自动调压器电压设定为230V左右。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "策略输出",
+                        "text": "通过设定值切换完成自动调压展示。",
+                        "source": "工作计划"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "规则1",
+                        "text": "越上限 → 设定约215V。"
+                  },
+                  {
+                        "title": "规则2",
+                        "text": "越下限 → 设定约230V。"
+                  },
+                  {
+                        "title": "规则3",
+                        "text": "页面输出调压器设定值与目标场景。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-MF1",
+                        "stage": "自动调压",
+                        "target": "马坊村1号综合台区",
+                        "issue": "高低电压越限",
+                        "keyData": "215V / 230V设定值",
+                        "measure": "低压线路自动调压器",
+                        "effect": "按状态切换设定值",
+                        "source": "工作计划"
+                  }
+            ],
+            "comparison": [
+                  "高电压时：设定值向215V侧调整。",
+                  "低电压时：设定值向230V侧调整。",
+                  "该案例突出“设定值明确、规则直观”的演示效果。"
+            ]
+      },
+      {
+            "id": "JB-CASE-HZC",
+            "title": "海港区贺庄村：光伏逆变器无功双向调节",
+            "region": "海港区",
+            "location": "贺庄村",
+            "time": "策略演示",
+            "caseType": "光伏逆变器无功调节",
+            "tags": [
+                  "感性无功",
+                  "容性无功",
+                  "5–8kvar"
+            ],
+            "examples": [
+                  "查询海港区贺庄村光伏逆变器无功调节方案",
+                  "分析贺庄村电压越上限和越下限时逆变器如何调节"
+            ],
+            "aliases": [
+                  "海港区",
+                  "贺庄村",
+                  "光伏逆变器",
+                  "感性无功",
+                  "容性无功",
+                  "5-8kvar"
+            ],
+            "summary": "该场景展示光伏逆变器的双向无功调节：电压越上限时，逆变器吸收5–8kvar感性无功，越限越大吸收越多；电压越下限时，逆变器发出5–8kvar容性无功，越限越大输出越多。",
+            "focus": [
+                  {
+                        "label": "越上限策略",
+                        "value": "吸收感性无功5–8kvar"
+                  },
+                  {
+                        "label": "越下限策略",
+                        "value": "发出容性无功5–8kvar"
+                  },
+                  {
+                        "label": "调节原则",
+                        "value": "偏差越大，无功调节量越大"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询逆变器无功调节方案",
+                  "entity": "海港区贺庄村",
+                  "scenario": "电压越上限 / 越下限",
+                  "measure": "光伏逆变器双向无功调节"
+            },
+            "sql": "SELECT village, voltage_state, reactive_mode, reactive_capacity FROM inverter_control_cases WHERE village LIKE '%贺庄村%';",
+            "metrics": [
+                  {
+                        "label": "高压调节",
+                        "value": "吸收5–8kvar感性无功",
+                        "note": "越上限越多"
+                  },
+                  {
+                        "label": "低压调节",
+                        "value": "发出5–8kvar容性无功",
+                        "note": "越下限越多"
+                  },
+                  {
+                        "label": "调节对象",
+                        "value": "光伏逆变器",
+                        "note": "双向无功支撑"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "高压场景",
+                        "text": "电压越上限时，通过吸收感性无功降低电压。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "低压场景",
+                        "text": "电压越下限时，通过发出容性无功支撑电压。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "幅值规则",
+                        "text": "越限程度越大，吸收或发出的无功越多。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "策略价值",
+                        "text": "形成光伏逆变器参与台区电压治理的典型样例。",
+                        "source": "工作计划"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "高电压处理",
+                        "text": "吸收5–8kvar感性无功，按越限程度递增。"
+                  },
+                  {
+                        "title": "低电压处理",
+                        "text": "发出5–8kvar容性无功，按越限程度递增。"
+                  },
+                  {
+                        "title": "输出形式",
+                        "text": "页面同步展示调节方向、无功类型与容量范围。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-HZC",
+                        "stage": "逆变器无功调节",
+                        "target": "贺庄村",
+                        "issue": "电压高低越限",
+                        "keyData": "感性/容性无功5–8kvar",
+                        "measure": "光伏逆变器双向调节",
+                        "effect": "按偏差程度调整无功输出",
+                        "source": "工作计划"
+                  }
+            ],
+            "comparison": [
+                  "越上限：吸收感性无功，抑制电压上抬。",
+                  "越下限：发出容性无功，提升电压支撑。",
+                  "该案例适合作为新能源侧主动调压样例。"
+            ]
+      },
+      {
+            "id": "JB-CASE-QLD",
+            "title": "秦皇岛青龙千里洞台区：调压器 + 配变调档处理",
+            "region": "秦皇岛青龙",
+            "location": "肖营子供电所-千里洞1300013859台区",
+            "time": "策略演示",
+            "caseType": "调压器 + 配变调档",
+            "tags": [
+                  "组合治理",
+                  "调压器",
+                  "配变调档"
+            ],
+            "examples": [
+                  "查询秦皇岛青龙千里洞1300013859台区调压器加配变调档方案",
+                  "分析千里洞台区如何通过调压器和配变调档联合处理"
+            ],
+            "aliases": [
+                  "秦皇岛",
+                  "青龙",
+                  "千里洞",
+                  "1300013859",
+                  "调压器",
+                  "配变调档"
+            ],
+            "summary": "该案例作为新增组合治理方向，用于展示“调压器 + 配变调档处理”的联合策略。工作计划给出了典型对象，但未给出具体电压数值，因此页面重点展示组合治理流程与调节逻辑。",
+            "focus": [
+                  {
+                        "label": "治理对象",
+                        "value": "千里洞1300013859台区"
+                  },
+                  {
+                        "label": "治理组合",
+                        "value": "调压器 + 配变调档"
+                  },
+                  {
+                        "label": "展示边界",
+                        "value": "按工作计划展示逻辑，不虚构未给出的数值"
+                  }
+            ],
+            "parse": {
+                  "intent": "查询组合治理方案",
+                  "entity": "千里洞1300013859台区",
+                  "scenario": "台区电压异常",
+                  "measure": "调压器 + 配变调档"
+            },
+            "sql": "SELECT case_name, transformer, regulator_action, tap_action FROM combined_governance_cases WHERE transformer LIKE '%千里洞1300013859%';",
+            "metrics": [
+                  {
+                        "label": "对象编号",
+                        "value": "1300013859",
+                        "note": "千里洞台区"
+                  },
+                  {
+                        "label": "组合措施",
+                        "value": "调压器 + 配变调档",
+                        "note": "双设备联合"
+                  },
+                  {
+                        "label": "数值说明",
+                        "value": "待补充现场量测",
+                        "note": "工作计划未给具体前后值"
+                  }
+            ],
+            "chain": [
+                  {
+                        "title": "对象识别",
+                        "text": "定位到肖营子供电所-千里洞1300013859台区。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "策略组合",
+                        "text": "采用调压器与配变调档联合处理。",
+                        "source": "下一步工作计划"
+                  },
+                  {
+                        "title": "展示原则",
+                        "text": "页面只展示已明确的治理思路，不虚构未提供的前后电压数据。",
+                        "source": "文档边界"
+                  },
+                  {
+                        "title": "后续扩展",
+                        "text": "待补充现场曲线或量测结果后，可进一步完善前后对比。",
+                        "source": "项目整理建议"
+                  }
+            ],
+            "plan": [
+                  {
+                        "title": "步骤1",
+                        "text": "根据台区电压异常方向识别治理需求。"
+                  },
+                  {
+                        "title": "步骤2",
+                        "text": "同步考虑调压器动作与配变挡位调整。"
+                  },
+                  {
+                        "title": "步骤3",
+                        "text": "后续接入现场数据后补充前后效果曲线与指标。"
+                  }
+            ],
+            "rows": [
+                  {
+                        "caseId": "JB-CASE-QLD",
+                        "stage": "组合治理",
+                        "target": "千里洞1300013859台区",
+                        "issue": "台区电压异常",
+                        "keyData": "工作计划未给具体前后电压",
+                        "measure": "调压器 + 配变调档",
+                        "effect": "展示联合调节流程",
+                        "source": "工作计划"
+                  }
+            ],
+            "comparison": [
+                  "已明确：治理对象与组合措施。",
+                  "未明确：具体前后电压、挡位与设备设定数值。",
+                  "页面采用“逻辑展示”而非“效果数值展示”。"
+            ]
       }
-    ];
+];
 
-    const defaultQuery = "查询承德丰宁孙家沟1变台双向调压治理效果";
+    const defaultQuery = "查询承德丰宁孙家沟1变台双向调压器工作方案";
 
     const exampleList = document.getElementById("exampleList");
     const queryInput = document.getElementById("queryInput");
@@ -1765,9 +2733,9 @@ WHERE c.case_name LIKE '%无税庄一村%'
         if (!matched) {
           showMessage("prompt", `
             未匹配到可展示案例。建议输入<strong>地区 / 台区名称</strong>与<strong>治理措施</strong>，例如：
-            <br />① 查询承德丰宁孙家沟1变台双向调压治理效果
-            <br />② 查询营子区南沟六组公变串联型智能调压装置治理效果
-            <br />③ 查询张塔台区双向越限治理措施与成效
+            <br />① 查询承德丰宁孙家沟1变台双向调压器工作方案
+            <br />② 查询张塔台区无功补偿10 20 30kvar分档调控方案
+            <br />③ 查询海港区贺庄村光伏逆变器无功调节方案
           `);
           return;
         }
