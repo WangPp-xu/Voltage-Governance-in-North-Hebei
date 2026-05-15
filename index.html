@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>冀北电压治理案例智能查询与策略展示系统</title>
+  <style>
+    :root {
+      --bg: #eef4fb;
+      --panel: #ffffff;
+      --panel-soft: #f7fbff;
+      --primary: #1769aa;
+      --primary-2: #0f4c81;
+      --accent: #19a974;
+      --accent-soft: #e8f8f1;
+      --warning: #f59e0b;
+      --warning-soft: #fff7e6;
+      --danger: #dc2626;
+      --danger-soft: #fff1f2;
+      --text: #203040;
+      --muted: #64748b;
+      --line: #d9e3ef;
+      --shadow: 0 16px 36px rgba(15, 76, 129, 0.12);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 22px;
+    }
+
+    .app {
+      max-width: 1520px;
+      margin: 0 auto;
+      background: var(--panel);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(23, 105, 170, 0.08);
+    }
+
+    .hero {
+      position: relative;
+      padding: 34px 42px 30px;
+      background: linear-gradient(135deg, #0f4c81 0%, #1769aa 48%, #2e9cca 100%);
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .hero::before,
+    .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .hero::before {
+      width: 240px;
+      height: 240px;
+      right: -60px;
+      top: -80px;
+    }
+
+    .hero::after {
+      width: 180px;
+      height: 180px;
+      left: 42%;
+      bottom: -110px;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 410px;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 3vw, 38px);
+      line-height: 1.22;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 880px;
+      line-height: 1.8;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.93);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .hero-stat {
+      padding: 18px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .hero-stat span {
+      display: block;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 350px minmax(0, 1fr);
+      min-height: 900px;
+    }
+
+    .sidebar {
+      padding: 28px 22px;
+      background: linear-gradient(180deg, #f6fbff 0%, #eef5fb 100%);
+      border-right: 1px solid var(--line);
+    }
+
+    .sidebar-section {
+      margin-bottom: 28px;
+    }
+
+    .sidebar-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 14px;
+      font-size: 18px;
+      color: var(--primary-2);
+      font-weight: 800;
+    }
+
+    .sidebar-desc {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .example-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .query-example {
+      width: 100%;
+      padding: 14px 14px 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .query-example:hover {
+      transform: translateY(-2px);
+      border-color: rgba(23, 105, 170, 0.42);
+      box-shadow: 0 12px 24px rgba(23, 105, 170, 0.12);
+    }
+
+    .query-example strong {
+      color: var(--primary);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .tag-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tag {
+      border: 1px solid rgba(23, 105, 170, 0.18);
+      color: var(--primary-2);
+      background: #fff;
+      padding: 8px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tip-box {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--warning-soft);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #8a5800;
+      line-height: 1.75;
+      font-size: 14px;
+    }
+
+    .main {
+      padding: 28px;
+      background: #fff;
+    }
+
+    .search-card {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 22px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      margin-bottom: 22px;
+    }
+
+    .search-label {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--primary-2);
+      margin-bottom: 12px;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .query-input {
+      width: 100%;
+      border-radius: 16px;
+      border: 2px solid #cfe0ef;
+      background: #fff;
+      padding: 18px 20px;
+      font-size: 16px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .query-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(23, 105, 170, 0.12);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 0 22px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 800;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      min-height: 58px;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent) 0%, #0f8a5f 100%);
+      color: #fff;
+      box-shadow: 0 14px 26px rgba(25, 169, 116, 0.18);
+    }
+
+    .btn-ghost {
+      color: var(--primary-2);
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .suggestion-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(23, 105, 170, 0.16);
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.05);
+    }
+
+    .suggestion-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--primary-2);
+      font-size: 14px;
+      font-weight: 900;
+      margin-bottom: 12px;
+    }
+
+    .suggestion-head span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .suggestion-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .suggestion-btn {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      border-radius: 14px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.65;
+      font-size: 14px;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .suggestion-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(23, 105, 170, 0.36);
+      box-shadow: 0 12px 20px rgba(23, 105, 170, 0.08);
+    }
+
+    .suggestion-btn strong {
+      display: block;
+      color: var(--primary-2);
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .status-pill {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 13px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill strong {
+      color: var(--primary-2);
+    }
+
+    .loading,
+    .error,
+    .prompt-box {
+      display: none;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      line-height: 1.75;
+    }
+
+    .loading {
+      background: #eef7ff;
+      border: 1px solid rgba(23, 105, 170, 0.18);
+      color: var(--primary-2);
+    }
+
+    .error {
+      background: var(--danger-soft);
+      border: 1px solid rgba(220, 38, 38, 0.18);
+      color: var(--danger);
+    }
+
+    .prompt-box {
+      background: var(--warning-soft);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      color: #8a5800;
+    }
+
+    .loading-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      margin-right: 10px;
+      animation: pulse 1s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.82); opacity: 0.55; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .results {
+      display: grid;
+      gap: 20px;
+    }
+
+    .section-card {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(180deg, #fbfdff 0%, #f5f9fd 100%);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--primary-2);
+      font-weight: 900;
+    }
+
+    .section-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .section-body {
+      padding: 22px;
+    }
+
+    .case-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .case-title {
+      margin: 0 0 12px;
+      font-size: 28px;
+      line-height: 1.35;
+      color: #183b57;
+      font-weight: 900;
+    }
+
+    .case-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .meta-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #eef7ff;
+      border: 1px solid rgba(23, 105, 170, 0.18);
+      color: var(--primary-2);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .case-summary {
+      margin: 0;
+      color: #415466;
+      line-height: 1.85;
+      font-size: 15px;
+    }
+
+    .focus-panel {
+      border-radius: 20px;
+      background: linear-gradient(180deg, #f0fbf7 0%, #e6f7f0 100%);
+      border: 1px solid rgba(25, 169, 116, 0.22);
+      padding: 18px;
+    }
+
+    .focus-title {
+      margin: 0 0 12px;
+      color: #087f5b;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .focus-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .focus-item {
+      padding: 12px;
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 14px;
+      border: 1px solid rgba(25, 169, 116, 0.12);
+    }
+
+    .focus-item span {
+      display: block;
+      color: #5a7184;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .focus-item strong {
+      display: block;
+      font-size: 15px;
+      color: #14532d;
+      line-height: 1.55;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .metric-card {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 18px;
+      min-height: 150px;
+    }
+
+    .metric-card .label {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .metric-card strong {
+      display: block;
+      font-size: 22px;
+      color: var(--primary-2);
+      line-height: 1.35;
+      margin-bottom: 8px;
+    }
+
+    .metric-card p {
+      margin: 0;
+      color: #52697d;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .sql-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin: 0 0 14px;
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 14px;
+      font-size: 14px;
+    }
+
+    .sql-box {
+      display: none;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 18px;
+      padding: 20px;
+      line-height: 1.8;
+      font-size: 14px;
+      font-family: Consolas, "Courier New", monospace;
+      white-space: pre-wrap;
+      overflow-x: auto;
+      border: 1px solid rgba(15, 23, 42, 0.2);
+    }
+
+    .sql-box.is-visible {
+      display: block;
+    }
+
+    .query-parse {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .parse-item {
+      padding: 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+    }
+
+    .parse-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .parse-item strong {
+      display: block;
+      color: var(--primary-2);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 960px;
+      background: #fff;
+    }
+
+    thead th {
+      background: #173f5f;
+      color: #fff;
+      padding: 15px 14px;
+      text-align: left;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 15px 14px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+      font-size: 14px;
+      line-height: 1.75;
+      color: #334155;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #fafcff;
+    }
+
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(23, 105, 170, 0.18);
+      background: #eef7ff;
+      color: var(--primary-2);
+      margin: 0 6px 6px 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .toggle-btn {
+      border-radius: 999px;
+      border: 1px solid rgba(23, 105, 170, 0.22);
+      background: #f2f8fd;
+      color: var(--primary-2);
+      font-weight: 900;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+      font-size: 14px;
+    }
+
+    .toggle-btn:hover {
+      transform: translateY(-1px);
+      background: #e6f2fb;
+    }
+
+    .hidden-panel {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .chain-list,
+    .plan-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .chain-item,
+    .plan-item {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr);
+      gap: 14px;
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+
+    .step-no {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-2) 100%);
+      box-shadow: 0 10px 18px rgba(23, 105, 170, 0.18);
+    }
+
+    .chain-item h4,
+    .plan-item h4 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #183b57;
+    }
+
+    .chain-item p,
+    .plan-item p {
+      margin: 0;
+      line-height: 1.8;
+      color: #475569;
+      font-size: 14px;
+    }
+
+    .source-line {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .comparison-card {
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      padding: 18px;
+      background: #fff;
+    }
+
+    .comparison-card h4 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: var(--primary-2);
+    }
+
+    .comparison-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #475569;
+      line-height: 1.9;
+      font-size: 14px;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: #f8fbff;
+      border: 1px solid var(--line);
+      color: #52697d;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    @media (max-width: 1180px) {
+      .hero-grid,
+      .layout,
+      .case-header {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .grid-3,
+      .query-parse,
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-row {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        min-height: 54px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 0;
+      }
+
+      .app {
+        border-radius: 0;
+      }
+
+      .hero,
+      .main,
+      .sidebar {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+
+      .hero-stat strong {
+        font-size: 22px;
+      }
+
+      .case-title {
+        font-size: 23px;
+      }
+
+      .section-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1>冀北电压治理案例智能查询与策略展示系统</h1>
+          <p>
+            面向台区电压治理场景，支持自然语言查询、异常诊断、治理方案生成与调节效果展示，
+            覆盖双向调压、光伏调相、储能协同、串联型调压、配变分接头调档与综合治理等典型方向。
+          </p>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <strong>6</strong>
+            <span>重点治理案例可直接查询</span>
+          </div>
+          <div class="hero-stat">
+            <strong>4</strong>
+            <span>页面闭环：查询、诊断、方案、成效</span>
+          </div>
+          <div class="hero-stat">
+            <strong>案例库</strong>
+            <span>基于冀北电压质量治理典型案例</span>
+          </div>
+          <div class="hero-stat">
+            <strong>可交互</strong>
+            <span>支持自然语言输入与一键查询</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="sidebar-section">
+          <h2 class="sidebar-title">💡 示例查询</h2>
+          <p class="sidebar-desc">点击任意案例，系统会自动填入输入框并生成对应查询、诊断与治理方案。</p>
+          <div class="example-list" id="exampleList"></div>
+        </section>
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-title">🏷️ 重点案例方向</h2>
+          <div class="tag-cloud">
+            <span class="tag">双向调压器</span>
+            <span class="tag">光伏调相 + 配变降档</span>
+            <span class="tag">低压储能</span>
+            <span class="tag">串联型智能调压</span>
+            <span class="tag">配变分接头调档</span>
+            <span class="tag">综合治理</span>
+          </div>
+        </section>
+
+        <section class="sidebar-section">
+          <h2 class="sidebar-title">🧭 输入提示</h2>
+          <div class="tip-box">
+            建议在问题中包含至少两类信息：<br />
+            ① 地区 / 台区名称；<br />
+            ② 异常类型或治理措施。<br /><br />
+            例如：<br />
+            “查询承德丰宁孙家沟1变台双向调压治理效果”
+          </div>
+        </section>
+      </aside>
+
+      <main class="main">
+        <section class="search-card">
+          <label class="search-label" for="queryInput">请输入台区电压治理问题</label>
+          <div class="search-row">
+            <input
+              id="queryInput"
+              class="query-input"
+              type="text"
+              value="查询承德丰宁孙家沟1变台双向调压治理效果"
+              placeholder="例如：查询承德丰宁孙家沟1变台双向调压治理效果"
+            />
+            <button class="btn btn-primary" id="searchBtn">开始智能查询</button>
+            <button class="btn btn-ghost" id="resetBtn">恢复默认</button>
+          </div>
+          <div class="suggestion-box" id="suggestionBox">
+            <div class="suggestion-head">
+              <strong>猜你想问</strong>
+              <span>点击句子可直接填入输入框</span>
+            </div>
+            <div class="suggestion-list" id="suggestionList"></div>
+          </div>
+          <div class="status-row">
+            <div class="status-pill"><strong>查询链路</strong> 自然语言解析 → 案例匹配 → SQL生成</div>
+            <div class="status-pill"><strong>诊断链路</strong> 异常识别 → 因果链 → 治理方案</div>
+            <div class="status-pill"><strong>结果输出</strong> 方案明细 → 治理成效 → 前后对比</div>
+          </div>
+        </section>
+
+        <div class="loading" id="loadingBox"><span class="loading-dot"></span>正在匹配案例并生成治理结果，请稍候……</div>
+        <div class="error" id="errorBox"></div>
+        <div class="prompt-box" id="promptBox"></div>
+
+        <div class="results" id="resultsRoot">
+          <section class="section-card">
+            <div class="section-head">
+              <div>
+                <h2>案例匹配结果</h2>
+                <p>展示匹配案例的台区背景、异常类型与核心治理措施。</p>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="case-header">
+                <div>
+                  <div class="case-meta" id="caseMeta"></div>
+                  <h3 class="case-title" id="caseTitle"></h3>
+                  <p class="case-summary" id="caseSummary"></p>
+                </div>
+                <div class="focus-panel">
+                  <h4 class="focus-title">本案例重点</h4>
+                  <div class="focus-list" id="focusList"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="section-head">
+              <div>
+                <h2>自然语言解析与结构化查询</h2>
+                <p>识别查询意图、台区对象、异常场景与治理措施；SQL 查询语句可按需展开查看。</p>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="query-parse" id="parseGrid"></div>
+              <div class="sql-actions">
+                <button class="btn btn-ghost btn-compact" id="sqlToggleBtn" type="button">查看对应 SQL 查询语句</button>
+              </div>
+              <div class="sql-box" id="sqlOutput"></div>
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="section-head">
+              <div>
+                <h2>异常诊断与治理摘要</h2>
+                <p>汇总异常诊断、治理动作与成效指标，便于快速查看结果。</p>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="grid-3" id="metricGrid"></div>
+              <div class="toggle-row">
+                <button class="toggle-btn" data-target="chainPanel">查看异常因果链</button>
+                <button class="toggle-btn" data-target="planPanel">查看治理方案明细</button>
+              </div>
+
+              <div class="hidden-panel" id="chainPanel">
+                <div class="chain-list" id="chainList"></div>
+              </div>
+
+              <div class="hidden-panel" id="planPanel">
+                <div class="plan-list" id="planList"></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="section-card">
+            <div class="section-head">
+              <div>
+                <h2>案例数据表与前后效果</h2>
+                <p>展示案例关键数据、治理措施及前后效果。</p>
+              </div>
+            </div>
+            <div class="section-body">
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>案例ID</th>
+                      <th>时间 / 阶段</th>
+                      <th>台区 / 对象</th>
+                      <th>异常表现</th>
+                      <th>关键数据</th>
+                      <th>治理措施</th>
+                      <th>治理成效</th>
+                      <th>数据来源</th>
+                    </tr>
+                  </thead>
+                  <tbody id="resultTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="comparison-grid">
+                <div class="comparison-card">
+                  <h4>治理前后对比</h4>
+                  <ul id="comparisonBeforeAfter"></ul>
+                </div>
+
+              </div>
+
+
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const cases = [
+      {
+        id: "JB-CASE-03",
+        title: "承德丰宁孙家沟1变台：双向调压器治理电压双向越限",
+        region: "承德丰宁",
+        location: "孙家沟1变台",
+        time: "2025年1月13日",
+        caseType: "双向调压器治理",
+        tags: ["双向越限", "光伏末端接入", "60kVA双向调压器"],
+        examples: [
+          "查询承德丰宁孙家沟1变台双向调压治理效果",
+          "分析孙家沟1变台白天高电压、夜间低电压的治理方案"
+        ],
+        aliases: ["孙家沟", "孙家沟1", "双向调压器", "唐国军", "承德丰宁"],
+        summary: "孙家沟1变台共有115户，其中光伏用户15户。光伏用户主要位于线路末端，白天电压越上限，夜晚或负荷突增时部分用户电压偏低。案例采用在低压线路末端加装60kVA双向调节低压调压器的方式，显著收敛用户电压波动范围。",
+        focus: [
+          { label: "异常类型", value: "白天越上限 + 夜间/负荷突增越下限" },
+          { label: "核心措施", value: "低压线路末端加装60kVA双向调节低压调压器" },
+          { label: "代表性成效", value: "唐国军用户电压 177–272V → 204–238V" }
+        ],
+        parse: {
+          intent: "查询治理效果",
+          entity: "孙家沟1变台",
+          scenario: "电压双向越限",
+          measure: "双向调压器"
+        },
+        sql: `/* 自然语言 → 结构化案例查询 */
+SELECT
+  c.case_id,
+  c.case_name,
+  c.region,
+  a.abnormal_type,
+  a.before_voltage_range,
+  m.measure_name,
+  m.device_spec,
+  e.after_voltage_range,
+  e.effect_summary
+FROM voltage_case_library c
+LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
+LEFT JOIN governance_measure m ON c.case_id = m.case_id
+LEFT JOIN governance_effect e ON c.case_id = e.case_id
+WHERE c.case_name LIKE '%孙家沟1变台%'
+  AND m.measure_name LIKE '%双向调压器%'
+ORDER BY c.governance_date DESC;`,
+        metrics: [
+          { label: "治理前用户电压", value: "177–272V", note: "代表用户：唐国军" },
+          { label: "治理后用户电压", value: "204–238V", note: "越限范围明显收敛" },
+          { label: "调节设备", value: "60kVA", note: "双向调节低压调压器" }
+        ],
+        chain: [
+          { title: "现象识别", text: "台区白天存在电压越上限，夜晚或负荷突增时又出现低电压，表现为典型双向越限。", source: "案例背景与用户电压监测" },
+          { title: "场景归因", text: "光伏用户主要分布于线路末端，叠加供电半径较长、末端压降明显，导致电压波动被放大。", source: "台区结构与光伏分布信息" },
+          { title: "约束识别", text: "为保证末端低电压用户正常用电，台区档位长期保持在较高位置，进一步加剧部分时段高电压问题。", source: "案例说明中的运行状态" },
+          { title: "治理结论", text: "采用低压末端双向调压器，对高电压和低电压进行双向补偿，使用户端电压回到更合理区间。", source: "治理措施与整改成效" }
+        ],
+        plan: [
+          { title: "设备匹配", text: "选择60kVA双向调节低压调压器，布置于台区低压线路末端。" },
+          { title: "控制逻辑", text: "当末端电压越上限时下调输出，当夜间或负荷突增导致电压偏低时进行反向补偿。" },
+          { title: "效果核验", text: "以代表用户电压范围为校核指标，治理后由177–272V收敛至204–238V。" }
+        ],
+        rows: [
+          {
+            caseId: "JB-CASE-03",
+            stage: "治理前 → 治理后",
+            target: "承德丰宁孙家沟1变台",
+            issue: "光伏末端接入导致白天高电压、夜间低电压",
+            keyData: "115户；光伏15户；代表用户177–272V",
+            measure: "加装60kVA双向调节低压调压器",
+            effect: "代表用户治理后204–238V；双向越限得到缓解",
+            source: "典型案例集"
+          }
+        ],
+        comparison: [
+          "治理前：代表用户最低约177V，最高约272V。",
+          "治理后：代表用户最低约204V，最高约238V。",
+          "案例特征：适合用于展示“设备动作 + 电压前后对比”的完整闭环。"
+        ],
+      },
+      {
+        id: "JB-CASE-04",
+        title: "承德丰宁老庙营2台区：光伏用户调相 + 配变降档解决高电压问题",
+        region: "承德丰宁",
+        location: "老庙营2台区",
+        time: "2025年7月17日",
+        caseType: "逆变器调相与配变降档",
+        tags: ["光伏高电压", "调相控制", "配变降档"],
+        examples: [
+          "分析承德丰宁老庙营2台区光伏用户调相与配变降档方案",
+          "查询老庙营2台区光伏用户不发电与电压超标治理结果"
+        ],
+        aliases: ["老庙营", "老庙营2", "光伏用户调相", "配变降档", "波罗诺"],
+        summary: "老庙营2台区共51户居民，其中光伏用户6户。案例识别出出口电压偏高与逆变器竞争上网问题，导致部分光伏用户无法正常并网或发电量下降。最终采用“光伏用户调相 + 配变降档”组合策略，在保障光伏用户正常发电的同时改善电压合格率。",
+        focus: [
+          { label: "核心问题", value: "出口电压偏高 + 逆变器竞争上网" },
+          { label: "核心措施", value: "光伏用户调相 + 配变降档" },
+          { label: "结果表现", value: "老庙营2台区7月17日IEC电压合格率100%" }
+        ],
+        parse: {
+          intent: "查询组合调节方案",
+          entity: "老庙营2台区",
+          scenario: "光伏高电压与并网受限",
+          measure: "调相 + 配变降档"
+        },
+        sql: `/* 自然语言 → 组合治理方案查询 */
+SELECT
+  c.case_id,
+  c.case_name,
+  p.pv_user_count,
+  a.abnormal_reason,
+  m.measure_name,
+  e.iec_rate_before,
+  e.iec_rate_after
+FROM voltage_case_library c
+LEFT JOIN pv_profile p ON c.case_id = p.case_id
+LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
+LEFT JOIN governance_measure m ON c.case_id = m.case_id
+LEFT JOIN governance_effect e ON c.case_id = e.case_id
+WHERE c.case_name LIKE '%老庙营2台区%'
+  AND m.measure_name IN ('光伏用户调相', '配变降档');`,
+        metrics: [
+          { label: "台区用户结构", value: "51户 / 6户光伏", note: "专项排查对象" },
+          { label: "治理方法", value: "调相 + 降档", note: "组合措施协同" },
+          { label: "IEC合格率", value: "100%", note: "2025年7月17日" }
+        ],
+        chain: [
+          { title: "异常识别", text: "台区出口电压偏高，部分末端光伏用户出现无法并网或发电量下降问题。", source: "案例问题排查" },
+          { title: "根因分析", text: "逆变器之间存在竞争上网现象，叠加台区电压基准偏高，导致光伏发电质量受影响。", source: "专项分析结论" },
+          { title: "措施生成", text: "采用光伏用户调相，配合配变降档，将台区电压回落至更合理区间。", source: "案例治理做法" },
+          { title: "效果验证", text: "在保障6户光伏用户正常发电前提下，7月17日老庙营2台区IEC电压合格率达到100%。", source: "案例效果表" }
+        ],
+        plan: [
+          { title: "第一步：逆变器调相", text: "通过光伏用户侧调相，缓解高电压与并网受限问题。" },
+          { title: "第二步：配变降档", text: "在末端不再出现低电压风险的条件下，降低台区出口电压。" },
+          { title: "第三步：合格率校核", text: "以7月16日至7月19日电压合格率变化验证策略效果。" }
+        ],
+        rows: [
+          {
+            caseId: "JB-CASE-04",
+            stage: "专项治理",
+            target: "承德丰宁老庙营2台区",
+            issue: "出口电压偏高，光伏用户并网与发电受影响",
+            keyData: "51户居民；6户光伏；7月17日IEC合格率100%",
+            measure: "光伏用户调相 + 配变降档",
+            effect: "兼顾发电恢复与电压合格率提升",
+            source: "典型案例集"
+          }
+        ],
+        comparison: [
+          "7月16日：老庙营2台区IEC电压合格率99.979%。",
+          "7月17日：实施组合措施后IEC电压合格率100%。",
+          "案例适合展示“新能源消纳 + 电压治理”双目标协同。"
+        ],
+      },
+      {
+        id: "JB-CASE-05",
+        title: "承德丰宁北关513南营南变压器：低压储能削峰填谷治理",
+        region: "承德丰宁",
+        location: "北关513南营南变压器",
+        time: "案例治理阶段",
+        caseType: "低压储能治理",
+        tags: ["储能协同", "光伏越级反送", "削峰填谷"],
+        examples: [
+          "查询北关513南营南变压器储能削峰填谷治理方案",
+          "分析南营南台区中午光伏高电压与晚间低电压的储能治理"
+        ],
+        aliases: ["南营南", "北关513", "储能", "FGESS-215K", "削峰填谷"],
+        summary: "北关513南营南变压器配变容量400kVA，光伏接入容量218kW，台区所带用户207户，其中光伏用户4户，一户光伏容量达196kW。案例通过在集中光伏用户侧安装液冷工商业储能设备，实现光伏削峰填谷，平抑中午发电电压波动，并缓解晚18时至22时末端低电压。",
+        focus: [
+          { label: "台区画像", value: "400kVA配变；218kW光伏接入；207户" },
+          { label: "核心设备", value: "FGESS-215K/100K-0.4OW储能设备" },
+          { label: "治理目标", value: "中午稳压 + 晚间缓解末端低电压" }
+        ],
+        parse: {
+          intent: "查询储能治理方案",
+          entity: "北关513南营南变压器",
+          scenario: "光伏高渗透下的昼夜电压波动",
+          measure: "低压储能削峰填谷"
+        },
+        sql: `/* 自然语言 → 储能治理案例检索 */
+SELECT
+  c.case_id,
+  c.case_name,
+  t.transformer_capacity,
+  p.pv_capacity,
+  p.user_count,
+  m.storage_device_model,
+  e.effect_summary
+FROM voltage_case_library c
+LEFT JOIN transformer_profile t ON c.case_id = t.case_id
+LEFT JOIN pv_profile p ON c.case_id = p.case_id
+LEFT JOIN storage_measure m ON c.case_id = m.case_id
+LEFT JOIN governance_effect e ON c.case_id = e.case_id
+WHERE c.case_name LIKE '%北关513南营南%'
+  AND m.storage_device_model LIKE '%FGESS-215K/100K-0.4OW%';`,
+        metrics: [
+          { label: "配变容量", value: "400kVA", note: "北关513南营南变压器" },
+          { label: "光伏接入", value: "218kW", note: "其中一户光伏196kW" },
+          { label: "核心设备", value: "FGESS-215K/100K", note: "储能型号标识" }
+        ],
+        chain: [
+          { title: "异常背景", text: "台区存在高比例光伏接入，光伏无法完全就地消纳，存在越级反送现象。", source: "案例总体情况" },
+          { title: "电压特征", text: "中午发电时段需要抑制高电压波动，晚18时至22时又要缓解末端低电压。", source: "案例应用范围与成效" },
+          { title: "治理逻辑", text: "集中光伏用户侧布置低压储能，通过削峰填谷实现有功时序平衡。", source: "储能治理方案" },
+          { title: "结论", text: "该案例体现储能在光伏电压越上限与晚高峰低电压场景下的协同支撑作用。", source: "案例总结" }
+        ],
+        plan: [
+          { title: "装置部署", text: "在集中光伏用户侧安装液冷工商业储能设备。" },
+          { title: "午间控制", text: "光伏大发时段吸收部分有功，平滑发电电压波动。" },
+          { title: "晚间控制", text: "18时至22时通过储能支撑，缓解末端用户低电压问题。" }
+        ],
+        rows: [
+          {
+            caseId: "JB-CASE-05",
+            stage: "储能协同治理",
+            target: "承德丰宁北关513南营南变压器",
+            issue: "中午光伏出力集中、晚间末端低电压",
+            keyData: "400kVA；光伏218kW；用户207户；月度IEC合格率97.85",
+            measure: "集中光伏用户侧安装低压储能设备",
+            effect: "实现削峰填谷，平抑中午电压并缓解晚间低电压",
+            source: "典型案例集"
+          }
+        ],
+        comparison: [
+          "治理对象：高渗透光伏台区的昼夜电压波动问题。",
+          "关键配置：400kVA配变、218kW光伏、FGESS-215K/100K-0.4OW储能设备。",
+          "文档提供了治理逻辑和场景效果，但未给出可直接引用的完整前后电压数值表。"
+        ],
+      },
+      {
+        id: "JB-CASE-ZT",
+        title: "唐山古冶张塔台区：增容分流、线径升级与无功补偿综合治理",
+        region: "唐山古冶",
+        location: "张塔台区",
+        time: "2025年治理前后对比",
+        caseType: "综合工程治理",
+        tags: ["双向越限", "增容分流", "无功补偿", "线径升级"],
+        examples: [
+          "查询张塔台区双向越限治理措施与成效",
+          "分析张塔台区178V到270V电压双向越限的综合治理方案"
+        ],
+        aliases: ["张塔", "张塔台区", "增容分流", "无功补偿", "线径升级"],
+        summary: "张塔台区属于典型电压双向越限场景：用户最低电压178V、最高电压270V，2025年1—6月电压合格率为77%。案例采用“增容分流、无功补偿、线径升级”三位一体治理，改造后7—9月电压合格率达到90%，月平均越限时长下降超过80%。",
+        focus: [
+          { label: "治理前", value: "最低178V；最高270V；合格率77%" },
+          { label: "主要措施", value: "增容分流 + 240平方导线 + 120kvar无功补偿" },
+          { label: "治理后", value: "合格率90%；最低电压基本达到200V以上" }
+        ],
+        parse: {
+          intent: "查询综合治理成效",
+          entity: "张塔台区",
+          scenario: "末端低电压与光伏高电压并存",
+          measure: "增容分流 + 线径升级 + 无功补偿"
+        },
+        sql: `/* 自然语言 → 综合治理案例查询 */
+SELECT
+  c.case_id,
+  c.case_name,
+  a.min_voltage_before,
+  a.max_voltage_before,
+  m.capacity_upgrade,
+  m.conductor_upgrade,
+  m.reactive_compensation,
+  e.voltage_qualified_rate_before,
+  e.voltage_qualified_rate_after,
+  e.overlimit_duration_reduction
+FROM voltage_case_library c
+LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
+LEFT JOIN composite_measure m ON c.case_id = m.case_id
+LEFT JOIN governance_effect e ON c.case_id = e.case_id
+WHERE c.case_name LIKE '%张塔台区%';`,
+        metrics: [
+          { label: "治理前电压范围", value: "178–270V", note: "双向越限显著" },
+          { label: "电压合格率", value: "77% → 90%", note: "治理后提升13个百分点" },
+          { label: "越限时长", value: "下降 >80%", note: "治理效果明显" }
+        ],
+        chain: [
+          { title: "异常识别", text: "该台区最低电压仅178V，最高电压达270V，属于典型双向越限。", source: "案例总体情况" },
+          { title: "根因归纳", text: "供电半径长、线径细、配变容量不足，以及15户光伏用户共同造成了双向越限。", source: "问题诊断" },
+          { title: "方案形成", text: "采用增容分流缩短供电半径、线径升级降低压降、无功补偿稳定电压幅值。", source: "主要做法" },
+          { title: "成效验证", text: "电压合格率由77%提升至90%，越限时长下降超过80%，用户最低电压基本达到200V以上。", source: "工作成效" }
+        ],
+        plan: [
+          { title: "增容分流", text: "新增400kVA变压器，将原台区拆分为两个供电单元，负载率由86%降至43%。" },
+          { title: "线径升级", text: "将原导线升级为240平方毫米绝缘导线，降低线路压降损耗。" },
+          { title: "无功补偿", text: "按照120kvar配置无功补偿，抑制光伏带来的电压抬升并稳定电压。" }
+        ],
+        rows: [
+          {
+            caseId: "JB-CASE-ZT",
+            stage: "2025年1—6月 → 7—9月",
+            target: "唐山古冶张塔台区",
+            issue: "最低178V、最高270V，电压双向越限",
+            keyData: "合格率77%；负载率86%；15户光伏用户",
+            measure: "增容分流 + 线径升级 + 120kvar无功补偿",
+            effect: "合格率90%；越限时长下降>80%；最低电压基本达200V以上",
+            source: "典型案例集"
+          }
+        ],
+        comparison: [
+          "治理前：电压合格率77%，低压侧最低178V、最高270V。",
+          "治理后：7—9月电压合格率90%，月平均越限时长下降超过80%。",
+          "该案例最适合展示“综合工程治理”的策略生成与效果评估。"
+        ],
+      },
+      {
+        id: "JB-CASE-NG6",
+        title: "承德营子区南沟六组公变：串联型智能配网调压装置治理光伏高电压",
+        region: "承德营子区",
+        location: "南沟六组公变",
+        time: "2025年9月4日投运",
+        caseType: "串联型智能调压装置",
+        tags: ["低压出口高", "光伏反送", "串联调压"],
+        examples: [
+          "查询营子区南沟六组公变串联型智能调压装置治理效果",
+          "分析南沟六组公变安装调压器前后电压指数变化"
+        ],
+        aliases: ["南沟六组", "南沟六组公变", "串联型智能配网调压", "营子区"],
+        summary: "南沟六组公变配变出口电压约245V，且分布式光伏渗透率较大，导致低压IEC合格指数偏低。2025年9月4日安装具备双向调节能力的三相低压调压器后，台区IEC电压指数由28.41%提升至100%，用户电压范围由238.6–255.3V收敛至215.2–230.5V。",
+        focus: [
+          { label: "治理前", value: "IEC指数28.41%；用户238.6–255.3V" },
+          { label: "核心设备", value: "三相低压串联型智能调压装置" },
+          { label: "治理后", value: "IEC指数100%；用户215.2–230.5V" }
+        ],
+        parse: {
+          intent: "查询设备投运成效",
+          entity: "南沟六组公变",
+          scenario: "光伏反送导致高电压",
+          measure: "串联型智能配网调压装置"
+        },
+        sql: `/* 自然语言 → 调压装置成效查询 */
+SELECT
+  c.case_id,
+  c.case_name,
+  a.voltage_range_before,
+  m.device_name,
+  m.install_date,
+  e.iec_index_before,
+  e.iec_index_after,
+  e.voltage_range_after
+FROM voltage_case_library c
+LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
+LEFT JOIN device_measure m ON c.case_id = m.case_id
+LEFT JOIN governance_effect e ON c.case_id = e.case_id
+WHERE c.case_name LIKE '%南沟六组公变%';`,
+        metrics: [
+          { label: "IEC电压指数", value: "28.41% → 100%", note: "9月3日 vs 9月5日" },
+          { label: "用户电压范围", value: "238.6–255.3V → 215.2–230.5V", note: "调压前后对比" },
+          { label: "设备投运", value: "2025-09-04", note: "三相低压调压器" }
+        ],
+        chain: [
+          { title: "现象", text: "配变出口电压约245V，低压侧用户电压长期偏高。", source: "案例总体情况" },
+          { title: "原因", text: "配变出口电压高叠加分布式光伏反送，造成低压侧电压越上限。", source: "问题诊断" },
+          { title: "措施", text: "安装串联型智能配网调压装置，实时检测电压并输出反向补偿电压。", source: "主要做法" },
+          { title: "成效", text: "台区IEC指数提升至100%，用户电压稳定在215.2–230.5V范围内。", source: "工作成效" }
+        ],
+        plan: [
+          { title: "装置接入", text: "调压器串联接入低压配变台区，安装在低压1号杆位置。" },
+          { title: "差值控制", text: "实时检测电网电压，与目标基准电压比较后输出等值反向补偿电压。" },
+          { title: "结果复核", text: "用IEC指数和低压用户电压范围进行双指标验证。" }
+        ],
+        rows: [
+          {
+            caseId: "JB-CASE-NG6",
+            stage: "9月3日 → 9月5日",
+            target: "承德营子区南沟六组公变",
+            issue: "配变出口电压高、光伏反送引起高电压",
+            keyData: "用户电压238.6–255.3V；IEC指数28.41%",
+            measure: "安装串联型智能配网调压装置",
+            effect: "用户电压215.2–230.5V；IEC指数100%",
+            source: "典型案例集"
+          }
+        ],
+        comparison: [
+          "治理前：9月3日IEC电压指数28.41%，低压用户电压238.6–255.3V。",
+          "治理后：9月5日IEC电压指数100%，低压用户电压215.2–230.5V。",
+          "该案例能够直观体现设备投运前后的电压改善效果。"
+        ],
+      },
+      {
+        id: "JB-CASE-WSZ",
+        title: "滦州无税庄一村（新）：配变分接头动态调档提升电压合格率",
+        region: "唐山滦州",
+        location: "无税庄一村（新）",
+        time: "源网荷协同治理阶段",
+        caseType: "配变分接头调档",
+        tags: ["运维调档", "零成本治理", "动态监测"],
+        examples: [
+          "查询滦州无税庄一村新台区分接头调档效果",
+          "分析无税庄一村配变档位优化后电压指数提升情况"
+        ],
+        aliases: ["无税庄", "无税庄一村", "配变分接头", "档位调节", "滦州"],
+        summary: "无税庄一村（新）通过利用采集系统分析午后及夜间负荷高峰数据，在电压指数突降时及时启动配变分接头调档程序，确保输出电压保持在合理区间。案例显示，IEC电压指数由61.117提升至99.108，属于典型的低成本、快响应运维治理案例。",
+        focus: [
+          { label: "核心动作", value: "配变分接头调档" },
+          { label: "治理特色", value: "运维侧快速调整，零成本或低成本" },
+          { label: "代表性成效", value: "IEC指数61.117 → 99.108" }
+        ],
+        parse: {
+          intent: "查询运维调档成效",
+          entity: "无税庄一村（新）",
+          scenario: "负荷变化导致电压指数突降",
+          measure: "配变分接头动态调档"
+        },
+        sql: `/* 自然语言 → 运维调档案例查询 */
+SELECT
+  c.case_id,
+  c.case_name,
+  a.iec_index_before,
+  m.measure_name,
+  m.adjustment_logic,
+  e.iec_index_after
+FROM voltage_case_library c
+LEFT JOIN abnormal_profile a ON c.case_id = a.case_id
+LEFT JOIN operation_measure m ON c.case_id = m.case_id
+LEFT JOIN governance_effect e ON c.case_id = e.case_id
+WHERE c.case_name LIKE '%无税庄一村%'
+  AND m.measure_name LIKE '%分接头调档%';`,
+        metrics: [
+          { label: "治理方式", value: "分接头调档", note: "动态运维措施" },
+          { label: "IEC指数", value: "61.117 → 99.108", note: "提升37.991" },
+          { label: "适配场景", value: "负荷随时段变化", note: "档位需跟随调整" }
+        ],
+        chain: [
+          { title: "异常识别", text: "台区电压指数在午后及夜间负荷变化时段出现明显下滑。", source: "采集系统分析" },
+          { title: "原因分析", text: "运行档位未能及时跟随负荷特性变化，导致电压质量指标偏低。", source: "源网荷协同治理思路" },
+          { title: "处置策略", text: "通过动态调档，及时将配变输出电压恢复到合理区间。", source: "治理做法" },
+          { title: "成效", text: "无税庄一村（新）台区IEC电压指数由61.117提升至99.108。", source: "治理效果表" }
+        ],
+        plan: [
+          { title: "监测预判", text: "利用采集系统分析午后与夜间负荷高峰的电压趋势。" },
+          { title: "触发调档", text: "当电压指数出现突降时，启动分接头档位调整。" },
+          { title: "闭环验证", text: "以IEC电压指数提升情况验证调档有效性。" }
+        ],
+        rows: [
+          {
+            caseId: "JB-CASE-WSZ",
+            stage: "调档前 → 调档后",
+            target: "唐山滦州无税庄一村（新）",
+            issue: "负荷变化导致电压指数下降，档位不匹配",
+            keyData: "IEC指数61.117",
+            measure: "配变分接头动态调档",
+            effect: "IEC指数提升至99.108",
+            source: "典型案例集"
+          }
+        ],
+        comparison: [
+          "治理前：无税庄一村（新）IEC电压指数61.117。",
+          "治理后：通过分接头调档，IEC电压指数提升至99.108。",
+          "该案例体现‘无需新增大设备，也能通过运维策略显著改善电压质量’。"
+        ],
+      }
+    ];
+
+    const defaultQuery = "查询承德丰宁孙家沟1变台双向调压治理效果";
+
+    const exampleList = document.getElementById("exampleList");
+    const queryInput = document.getElementById("queryInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const loadingBox = document.getElementById("loadingBox");
+    const errorBox = document.getElementById("errorBox");
+    const promptBox = document.getElementById("promptBox");
+    const suggestionBox = document.getElementById("suggestionBox");
+    const suggestionList = document.getElementById("suggestionList");
+    const sqlToggleBtn = document.getElementById("sqlToggleBtn");
+    const sqlOutput = document.getElementById("sqlOutput");
+
+    function escapeHTML(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderExamples() {
+      const items = cases.map((item, index) => {
+        const text = item.examples[0];
+        return `
+          <button class="query-example" data-index="${index}">
+            <strong>${escapeHTML(item.location)}</strong>
+            ${escapeHTML(text)}
+          </button>
+        `;
+      }).join("");
+      exampleList.innerHTML = items;
+      exampleList.querySelectorAll(".query-example").forEach((button) => {
+        button.addEventListener("click", () => {
+          const target = cases[Number(button.dataset.index)];
+          queryInput.value = target.examples[0];
+          submitQuery();
+        });
+      });
+    }
+
+    function scoreCase(caseItem, query) {
+      const normalized = query.trim();
+      if (!normalized) return 0;
+      let score = 0;
+      caseItem.aliases.forEach((alias) => {
+        if (normalized.includes(alias)) score += alias.length >= 4 ? 4 : 2;
+      });
+      caseItem.examples.forEach((example) => {
+        if (example.includes(normalized) || normalized.includes(example)) score += 5;
+      });
+      if (normalized.includes(caseItem.location)) score += 5;
+      if (normalized.includes(caseItem.caseType)) score += 3;
+      return score;
+    }
+
+    function findBestCase(query) {
+      let best = null;
+      let bestScore = 0;
+      cases.forEach((item) => {
+        const score = scoreCase(item, query);
+        if (score > bestScore) {
+          best = item;
+          bestScore = score;
+        }
+      });
+      return bestScore >= 2 ? best : null;
+    }
+
+    function getSuggestionCases(query) {
+      const normalized = query.trim();
+      const ranked = cases
+        .map((item) => ({ item, score: scoreCase(item, normalized) }))
+        .sort((a, b) => b.score - a.score);
+
+      if (!normalized) {
+        return cases.slice(0, 3);
+      }
+
+      const matched = ranked
+        .filter((entry) => entry.score > 0)
+        .slice(0, 3)
+        .map((entry) => entry.item);
+
+      return matched.length ? matched : cases.slice(0, 3);
+    }
+
+    function updateSuggestions() {
+      const query = queryInput.value.trim();
+      const suggestionCases = getSuggestionCases(query);
+
+      if (!suggestionCases.length) {
+        suggestionBox.style.display = "none";
+        suggestionList.innerHTML = "";
+        return;
+      }
+
+      suggestionList.innerHTML = suggestionCases
+        .map((item) => `
+          <button class="suggestion-btn" type="button" data-suggestion="${escapeHTML(item.examples[0])}">
+            <strong>${escapeHTML(item.location)} · ${escapeHTML(item.caseType)}</strong>
+            ${escapeHTML(item.examples[0])}
+          </button>
+        `)
+        .join("");
+
+      suggestionList.querySelectorAll(".suggestion-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          queryInput.value = button.dataset.suggestion || "";
+          updateSuggestions();
+          queryInput.focus();
+        });
+      });
+
+      suggestionBox.style.display = "block";
+    }
+
+    function showMessage(type, html) {
+      loadingBox.style.display = "none";
+      errorBox.style.display = "none";
+      promptBox.style.display = "none";
+      if (type === "error") {
+        errorBox.innerHTML = html;
+        errorBox.style.display = "block";
+      }
+      if (type === "prompt") {
+        promptBox.innerHTML = html;
+        promptBox.style.display = "block";
+      }
+    }
+
+    function renderCase(item) {
+      document.getElementById("caseTitle").textContent = item.title;
+      document.getElementById("caseSummary").textContent = item.summary;
+      document.getElementById("caseMeta").innerHTML = item.tags
+        .map((tag) => `<span class="meta-chip">${escapeHTML(tag)}</span>`)
+        .join("");
+
+      document.getElementById("focusList").innerHTML = item.focus
+        .map((focus) => `
+          <div class="focus-item">
+            <span>${escapeHTML(focus.label)}</span>
+            <strong>${escapeHTML(focus.value)}</strong>
+          </div>
+        `)
+        .join("");
+
+      const parseItems = [
+        ["识别意图", item.parse.intent],
+        ["目标对象", item.parse.entity],
+        ["异常场景", item.parse.scenario],
+        ["治理措施", item.parse.measure]
+      ];
+      document.getElementById("parseGrid").innerHTML = parseItems
+        .map(([label, value]) => `
+          <div class="parse-item">
+            <span>${escapeHTML(label)}</span>
+            <strong>${escapeHTML(value)}</strong>
+          </div>
+        `)
+        .join("");
+
+      sqlOutput.textContent = item.sql;
+      sqlOutput.classList.remove("is-visible");
+      sqlToggleBtn.textContent = "查看对应 SQL 查询语句";
+
+      document.getElementById("metricGrid").innerHTML = item.metrics
+        .map((metric) => `
+          <div class="metric-card">
+            <span class="label">${escapeHTML(metric.label)}</span>
+            <strong>${escapeHTML(metric.value)}</strong>
+            <p>${escapeHTML(metric.note)}</p>
+          </div>
+        `)
+        .join("");
+
+      document.getElementById("chainList").innerHTML = item.chain
+        .map((step, index) => `
+          <div class="chain-item">
+            <div class="step-no">${index + 1}</div>
+            <div>
+              <h4>${escapeHTML(step.title)}</h4>
+              <p>${escapeHTML(step.text)}</p>
+              <div class="source-line">证据来源：${escapeHTML(step.source)}</div>
+            </div>
+          </div>
+        `)
+        .join("");
+
+      document.getElementById("planList").innerHTML = item.plan
+        .map((step, index) => `
+          <div class="plan-item">
+            <div class="step-no">${index + 1}</div>
+            <div>
+              <h4>${escapeHTML(step.title)}</h4>
+              <p>${escapeHTML(step.text)}</p>
+            </div>
+          </div>
+        `)
+        .join("");
+
+      document.getElementById("resultTableBody").innerHTML = item.rows
+        .map((row) => `
+          <tr>
+            <td>${escapeHTML(row.caseId)}</td>
+            <td>${escapeHTML(row.stage)}</td>
+            <td>${escapeHTML(row.target)}</td>
+            <td>${escapeHTML(row.issue)}</td>
+            <td>${escapeHTML(row.keyData)}</td>
+            <td>${escapeHTML(row.measure)}</td>
+            <td>${escapeHTML(row.effect)}</td>
+            <td>${escapeHTML(row.source)}</td>
+          </tr>
+        `)
+        .join("");
+
+      document.getElementById("comparisonBeforeAfter").innerHTML = item.comparison
+        .map((line) => `<li>${escapeHTML(line)}</li>`)
+        .join("");
+
+      document.getElementById("chainPanel").style.display = "none";
+      document.getElementById("planPanel").style.display = "none";
+    }
+
+    function submitQuery() {
+      const query = queryInput.value.trim();
+      errorBox.style.display = "none";
+      promptBox.style.display = "none";
+      suggestionBox.style.display = "none";
+
+      if (!query) {
+        showMessage("error", "请输入具体的台区电压治理问题。例如：<strong>查询承德丰宁孙家沟1变台双向调压治理效果</strong>。");
+        return;
+      }
+
+      loadingBox.style.display = "block";
+      window.setTimeout(() => {
+        const matched = findBestCase(query);
+        if (!matched) {
+          showMessage("prompt", `
+            未匹配到可展示案例。建议输入<strong>地区 / 台区名称</strong>与<strong>治理措施</strong>，例如：
+            <br />① 查询承德丰宁孙家沟1变台双向调压治理效果
+            <br />② 查询营子区南沟六组公变串联型智能调压装置治理效果
+            <br />③ 查询张塔台区双向越限治理措施与成效
+          `);
+          return;
+        }
+        showMessage("none", "");
+        renderCase(matched);
+      }, 520);
+    }
+
+    function resetDefault() {
+      queryInput.value = defaultQuery;
+      submitQuery();
+    }
+
+    document.querySelectorAll(".toggle-btn").forEach((button) => {
+      button.addEventListener("click", () => {
+        const panel = document.getElementById(button.dataset.target);
+        const isVisible = panel.style.display === "block";
+        panel.style.display = isVisible ? "none" : "block";
+      });
+    });
+
+    sqlToggleBtn.addEventListener("click", () => {
+      const isVisible = sqlOutput.classList.toggle("is-visible");
+      sqlToggleBtn.textContent = isVisible ? "收起 SQL 查询语句" : "查看对应 SQL 查询语句";
+    });
+
+    searchBtn.addEventListener("click", submitQuery);
+    resetBtn.addEventListener("click", resetDefault);
+    queryInput.addEventListener("input", updateSuggestions);
+    queryInput.addEventListener("focus", updateSuggestions);
+    queryInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") submitQuery();
+    });
+
+    renderExamples();
+    renderCase(cases[0]);
+  </script>
+</body>
+</html>
